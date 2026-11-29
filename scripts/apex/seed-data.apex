@@ -46,8 +46,33 @@ if (!missing.isEmpty()) {
     );
 }
 
-// ---- Workspaces and members (task 1.5 / 1.6) --------------------------------
-// TODO
+// ---- Workspaces (task 1.5) ---------------------------------------------------
+// Created through WorkspaceService (needs PMIMP_User + PMIMP_Workspace_Creator, which
+// create-demo-users.apex assigns to the admin). The trigger adds the Owner member and a
+// queueable sets up the groups and sharing a few seconds later.
+String demoWorkspaceName = 'PMIMP Demo';
+List<Workspace__c> demoWorkspaces = [
+    SELECT Id
+    FROM Workspace__c
+    WHERE Name = :demoWorkspaceName AND OwnerId = :UserInfo.getUserId()
+    WITH USER_MODE
+    LIMIT 1
+];
+Workspace__c demoWorkspace;
+if (demoWorkspaces.isEmpty()) {
+    demoWorkspace = WorkspaceService.instance.createWorkspaces(
+        new List<WorkspaceService.NewWorkspace>{
+            new WorkspaceService.NewWorkspace(demoWorkspaceName, 'Sample workspace for the PMIMP demo.')
+        }
+    )[0];
+    System.debug(LoggingLevel.ERROR, 'PMIMP seed data: created workspace ' + demoWorkspace.Id);
+} else {
+    demoWorkspace = demoWorkspaces[0];
+    System.debug(LoggingLevel.ERROR, 'PMIMP seed data: workspace exists ' + demoWorkspace.Id);
+}
+
+// ---- Members (task 1.6) ------------------------------------------------------
+// TODO: admin = Admin, member = Member, viewer = Viewer via MembershipService.
 
 // ---- Projects and workflows (task 2.x) --------------------------------------
 // TODO
@@ -55,4 +80,4 @@ if (!missing.isEmpty()) {
 // ---- Work items (task 2.x / 3.x) --------------------------------------------
 // TODO
 
-System.debug(LoggingLevel.ERROR, 'PMIMP seed data: demo users found ' + userIdByPersona.size() + ' (incl. owner). No business data yet.');
+System.debug(LoggingLevel.ERROR, 'PMIMP seed data: demo users found ' + userIdByPersona.size() + ' (incl. owner).');

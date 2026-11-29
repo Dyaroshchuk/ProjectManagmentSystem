@@ -18,4 +18,37 @@
         <value
     >Something went wrong. Please try again or contact your administrator.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Create_Workspace_Forbidden</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>User may not create workspaces</shortDescription>
+        <value
+    >You don't have permission to create workspaces. Ask your administrator for the PMIMP Workspace Creator permission set.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workspace_Name_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workspace name is required</shortDescription>
+        <value>Enter a workspace name.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Member_User_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workspace member needs a user</shortDescription>
+        <value>Select a user for the workspace member.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Member_Role_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workspace member needs a role</shortDescription>
+        <value>Select a role for the workspace member.</value>
+    </labels>
 </CustomLabels>
