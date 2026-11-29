@@ -134,6 +134,44 @@ public with sharing class WorkspaceGroups {
   }
 
   /**
+   * @description Apex managed shares (row cause Workspace_Access) of a record of a
+   * workspace for its groups, e.g. {'Editors' => 'Edit', 'Viewers' => 'Read'}. Groups the
+   * workspace doesn't have yet are skipped.
+   * @param record record with a share object (Work_Item__c, Activity_Log__c)
+   * @param workspace the record's workspace with its group ID fields, or null
+   * @param accessBySuffix access level per group suffix
+   * @return share records to insert
+   */
+  public static List<SObject> sharesFor(
+    SObject record,
+    Workspace__c workspace,
+    Map<String, String> accessBySuffix
+  ) {
+    List<SObject> shares = new List<SObject>();
+    if (workspace == null) {
+      return shares;
+    }
+    Type shareType = Type.forName(
+      record.getSObjectType()
+        .getDescribe(SObjectDescribeOptions.DEFERRED)
+        .getName()
+        .removeEnd('__c') + '__Share'
+    );
+    for (String suffix : accessBySuffix.keySet()) {
+      Id groupId = (Id) workspace.get(suffix + '_Group_Id__c');
+      if (groupId != null) {
+        SObject share = (SObject) shareType.newInstance();
+        share.put('ParentId', record.Id);
+        share.put('UserOrGroupId', groupId);
+        share.put('AccessLevel', accessBySuffix.get(suffix));
+        share.put('RowCause', 'Workspace_Access__c');
+        shares.add(share);
+      }
+    }
+    return shares;
+  }
+
+  /**
    * @description Group membership a member of this workspace should have.
    * @param member workspace member
    * @return GroupMember to have, or null when removed or the role is unknown

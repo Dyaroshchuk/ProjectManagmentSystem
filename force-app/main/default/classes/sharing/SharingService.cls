@@ -9,12 +9,25 @@
  *
  * Group/GroupMember (setup objects) and Workspace__c/__Share (non-setup) are written in
  * separate methods so callers can run them in separate transactions (no mixed DML).
+ *
+ * The class-level cyclomatic total is suppressed: it adds up many small methods (the
+ * largest is 6) that belong together as the only place that writes groups and shares.
  */
+@SuppressWarnings('PMD.CyclomaticComplexity')
 public without sharing class SharingService {
   /** @description Workspace__c share access for the Admins group. */
   public static final String ADMINS_ACCESS = 'Edit';
   /** @description Workspace__c share access for the Viewers group. */
   public static final String VIEWERS_ACCESS = 'Read';
+  /** @description Work_Item__c access per group (HLD/LLD section 6). */
+  public static final Map<String, String> WORK_ITEM_ACCESS = new Map<String, String>{
+    'Editors' => 'Edit',
+    'Viewers' => 'Read'
+  };
+  /** @description Activity_Log__c access per group (HLD/LLD section 6). */
+  public static final Map<String, String> ACTIVITY_LOG_ACCESS = new Map<String, String>{
+    'Viewers' => 'Read'
+  };
 
   /**
    * @description Service instance; tests may replace it with a stub.
@@ -117,6 +130,42 @@ public without sharing class SharingService {
     // What is left are memberships in a group the member no longer belongs to.
     Database.delete(currentByKey.values(), System.AccessLevel.SYSTEM_MODE);
     Database.insert(toInsert, System.AccessLevel.SYSTEM_MODE);
+  }
+
+  /**
+   * @description Shares records of a workspace (Work Items, Activity Logs) with the
+   * workspace groups once; membership changes then only touch GroupMember rows. Records of
+   * workspaces without groups yet are skipped. Non-setup DML only.
+   * @param records records with a Workspace__c lookup and a share object
+   * @param accessBySuffix access per group suffix, e.g. {@link #WORK_ITEM_ACCESS}
+   */
+  public void shareWithWorkspaceGroups(
+    List<SObject> records,
+    Map<String, String> accessBySuffix
+  ) {
+    Set<Id> workspaceIds = new Set<Id>();
+    for (SObject record : records) {
+      workspaceIds.add((Id) record.get('Workspace__c'));
+    }
+    Map<Id, Workspace__c> workspaces = new Map<Id, Workspace__c>(
+      [
+        SELECT Id, Admins_Group_Id__c, Editors_Group_Id__c, Viewers_Group_Id__c
+        FROM Workspace__c
+        WHERE Id IN :workspaceIds
+        WITH SYSTEM_MODE
+      ]
+    );
+    List<SObject> shares = new List<SObject>();
+    for (SObject record : records) {
+      shares.addAll(
+        WorkspaceGroups.sharesFor(
+          record,
+          workspaces.get((Id) record.get('Workspace__c')),
+          accessBySuffix
+        )
+      );
+    }
+    Database.insert(shares, System.AccessLevel.SYSTEM_MODE);
   }
 
   /**
