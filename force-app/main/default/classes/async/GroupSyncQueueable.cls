@@ -19,10 +19,6 @@ public with sharing class GroupSyncQueueable implements Queueable {
     SYNC_MEMBERS
   }
 
-  // Tests can't chain queueables: the next job is kept here and the test runs it.
-  @TestVisible
-  private static GroupSyncQueueable chainedJob;
-
   private final Set<Id> recordIds;
   private final Phase currentPhase;
   private final Map<Id, WorkspaceGroups> groupsByWorkspace;
@@ -65,12 +61,14 @@ public with sharing class GroupSyncQueueable implements Queueable {
           Map<Id, WorkspaceGroups> groups = SharingService.instance.createWorkspaceGroups(
             recordIds
           );
-          enqueue(
+          AsyncJobs.enqueue(
             new GroupSyncQueueable(
               recordIds,
               GroupSyncQueueable.Phase.APPLY_GROUPS,
               groups
-            )
+            ),
+            'GroupSyncQueueable.CREATE_GROUPS',
+            recordIds
           );
         }
         when APPLY_GROUPS {
@@ -78,6 +76,10 @@ public with sharing class GroupSyncQueueable implements Queueable {
         }
         when SYNC_MEMBERS {
           SharingService.instance.syncMemberGroups(recordIds);
+          // Removed members' records go to the workspace owner (non-setup DML: next job).
+          OwnershipTransferQueueable.start(
+            OwnershipService.instance.removedMembers(recordIds)
+          );
         }
       }
     } catch (Exception e) {
@@ -104,28 +106,12 @@ public with sharing class GroupSyncQueueable implements Queueable {
     startJob(memberIds, Phase.SYNC_MEMBERS, 'GroupSyncQueueable.syncMembers');
   }
 
-  // Enqueues unless there are no IDs or no queueable allowance left (then logs, for the
-  // nightly sharing recalculation).
+  // Enqueues unless there are no IDs; a missing queueable allowance is logged by AsyncJobs
+  // (for the nightly sharing recalculation).
   private static void startJob(Set<Id> ids, Phase phase, String source) {
     if (ids == null || ids.isEmpty()) {
       return;
     }
-    if (Limits.getQueueableJobs() >= Limits.getLimitQueueableJobs()) {
-      Logger.error(source, 'No queueable allowance left; groups not synced.')
-        .withContext(ids);
-      Logger.flush();
-      return;
-    }
-    enqueue(new GroupSyncQueueable(ids, phase, null));
-  }
-
-  // Enqueues a job (in a test's queueable: keeps it in chainedJob).
-  @TestVisible
-  private static void enqueue(GroupSyncQueueable job) {
-    if (Test.isRunningTest() && System.isQueueable()) {
-      chainedJob = job;
-      return;
-    }
-    System.enqueueJob(job);
+    AsyncJobs.enqueue(new GroupSyncQueueable(ids, phase, null), source, ids);
   }
 }

@@ -84,17 +84,27 @@ public class PmimpTestData {
     return users;
   }
 
-  /** Runs the group-apply step that GroupSyncQueueable would chain (tests can't chain). */
-  public static void runChainedGroupSync() {
-    GroupSyncQueueable next = GroupSyncQueueable.chainedJob;
-    Assert.isNotNull(
-      next,
-      'GroupSyncQueueable should have chained the apply step'
-    );
-    GroupSyncQueueable.chainedJob = null;
+  /**
+   * @description Runs the jobs that queueables chained during Test.stopTest (Apex tests
+   * can't chain; AsyncJobs keeps them), e.g. the group-apply step.
+   * @return the jobs that were run
+   */
+  public static List<Queueable> runChainedJobs() {
+    List<Queueable> jobs = AsyncJobs.takeChained();
+    Assert.isFalse(jobs.isEmpty(), 'a queueable should have chained a job');
     System.runAs(new User(Id = UserInfo.getUserId())) {
-      next.execute(null);
+      for (Queueable job : jobs) {
+        job.execute(null);
+      }
     }
+    return jobs;
+  }
+
+  /**
+   * @description Runs the group-apply step that GroupSyncQueueable chained.
+   */
+  public static void runChainedGroupSync() {
+    runChainedJobs();
   }
 
   /**
