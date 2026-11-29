@@ -95,6 +95,23 @@ public with sharing class ErrorDto {
   }
 
   /**
+   * @description Turns the first failed row of a DML operation into a PmimpException with
+   * the parsed code, so services can rethrow validator errors as use-case errors.
+   * @param e DML exception raised by DML
+   * @return exception carrying code, message, field and rowIndex
+   */
+  public static PmimpException toPmimpException(DmlException e) {
+    ErrorDto dto = fromDmlException(e)[0];
+    PmimpException ex = new PmimpException(dto.message).withCode(dto.code);
+    if (dto.fields != null) {
+      ex.withField(dto.fields[0]);
+    }
+    return ex.withDetails(
+      new Map<String, Object>{ 'rowIndex' => dto.rowIndex }
+    );
+  }
+
+  /**
    * @description Converts an error from a partial-success DML call (allOrNone = false).
    * @param error database error
    * @return error payload

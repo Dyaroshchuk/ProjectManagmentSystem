@@ -1,27 +1,33 @@
 /**
- * @description Invariants of Workspace_Member__c: a user and a role are required, the
- * unique key {@code WorkspaceId:UserId} (one record per user and workspace), status
- * defaults to Active, and join/removal times follow the status.
- * Group membership and the last-Owner rule come with MembershipService (task 1.6).
+ * @description Invariants of Workspace_Member__c, whatever the source of the change:
+ * <ul>
+ *   <li>user and role are required; unique key {@code WorkspaceId:UserId}</li>
+ *   <li>status defaults to Active; join/removal times follow the status</li>
+ *   <li>exactly one active Owner per workspace ({@link WorkspaceMemberValidator}); ownership
+ *       moves only by changing Workspace__c.OwnerId (transfer), which swaps both roles</li>
+ *   <li>group membership follows role and status ({@link GroupSyncQueueable}, async)</li>
+ * </ul>
  */
 public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
   /** @description Role__c value of the workspace owner. */
   public static final String ROLE_OWNER = 'Owner';
+  /** @description Role__c value of a workspace admin. */
+  public static final String ROLE_ADMIN = 'Admin';
   /** @description Status__c value of an active member. */
   public static final String STATUS_ACTIVE = 'Active';
   /** @description Status__c value of a removed member. */
   public static final String STATUS_REMOVED = 'Removed';
 
   /**
-   * @description Validates and fills key, status and join time.
+   * @description Validates and fills key, status and join time; checks the single Owner.
    * @param newRecords new members
    */
   public override void beforeInsert(List<SObject> newRecords) {
     Datetime now = System.now();
-    for (Workspace_Member__c member : (List<Workspace_Member__c>) newRecords) {
-      if (!isValid(member)) {
-        continue;
-      }
+    List<Workspace_Member__c> valid = WorkspaceMemberValidator.requireUserAndRole(
+      (List<Workspace_Member__c>) newRecords
+    );
+    for (Workspace_Member__c member : valid) {
       if (member.Status__c == null) {
         member.Status__c = STATUS_ACTIVE;
       }
@@ -30,10 +36,12 @@ public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
       }
       member.Unique_Key__c = uniqueKey(member);
     }
+    WorkspaceMemberValidator.enforceSingleOwner(valid, null);
   }
 
   /**
-   * @description Validates, keeps the key in sync and stamps status changes.
+   * @description Validates, keeps the key in sync, stamps status changes; checks the
+   * single Owner.
    * @param newRecords updated members
    * @param oldMap previous versions
    */
@@ -42,21 +50,51 @@ public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
     Map<Id, SObject> oldMap
   ) {
     Datetime now = System.now();
-    for (Workspace_Member__c member : (List<Workspace_Member__c>) newRecords) {
-      if (!isValid(member)) {
-        continue;
-      }
-      Workspace_Member__c old = (Workspace_Member__c) oldMap.get(member.Id);
-      if (member.Status__c != old.Status__c) {
-        if (member.Status__c == STATUS_REMOVED) {
-          member.Removed_At__c = now;
-        } else if (member.Status__c == STATUS_ACTIVE) {
-          member.Joined_At__c = now;
-          member.Removed_At__c = null;
-        }
-      }
+    List<Workspace_Member__c> valid = WorkspaceMemberValidator.requireUserAndRole(
+      (List<Workspace_Member__c>) newRecords
+    );
+    for (Workspace_Member__c member : valid) {
+      stampStatusChange(
+        member,
+        (Workspace_Member__c) oldMap.get(member.Id),
+        now
+      );
       member.Unique_Key__c = uniqueKey(member);
     }
+    WorkspaceMemberValidator.enforceSingleOwner(valid, oldMap);
+  }
+
+  /**
+   * @description New members join the group of their role.
+   * @param newMap new members
+   */
+  public override void afterInsert(Map<Id, SObject> newMap) {
+    GroupSyncQueueable.syncMembers(newMap.keySet());
+  }
+
+  /**
+   * @description Members whose user, role or status changed move groups.
+   * @param newMap updated members
+   * @param oldMap previous versions
+   */
+  public override void afterUpdate(
+    Map<Id, SObject> newMap,
+    Map<Id, SObject> oldMap
+  ) {
+    Set<Id> changed = new Set<Id>();
+    for (
+      Workspace_Member__c member : (List<Workspace_Member__c>) newMap.values()
+    ) {
+      Workspace_Member__c old = (Workspace_Member__c) oldMap.get(member.Id);
+      if (
+        member.Role__c != old.Role__c ||
+        member.Status__c != old.Status__c ||
+        member.User__c != old.User__c
+      ) {
+        changed.add(member.Id);
+      }
+    }
+    GroupSyncQueueable.syncMembers(changed);
   }
 
   /**
@@ -68,26 +106,19 @@ public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
     return member.Workspace__c + ':' + member.User__c;
   }
 
-  private static Boolean isValid(Workspace_Member__c member) {
-    Boolean valid = true;
-    if (member.User__c == null) {
-      member.User__c.addError(
-        ErrorCodes.format(
-          ErrorCodes.VALIDATION,
-          System.Label.PMIMP_Error_Member_User_Required
-        )
-      );
-      valid = false;
+  private static void stampStatusChange(
+    Workspace_Member__c member,
+    Workspace_Member__c old,
+    Datetime now
+  ) {
+    if (member.Status__c == old.Status__c) {
+      return;
     }
-    if (String.isBlank(member.Role__c)) {
-      member.Role__c.addError(
-        ErrorCodes.format(
-          ErrorCodes.VALIDATION,
-          System.Label.PMIMP_Error_Member_Role_Required
-        )
-      );
-      valid = false;
+    if (member.Status__c == STATUS_REMOVED) {
+      member.Removed_At__c = now;
+    } else if (member.Status__c == STATUS_ACTIVE) {
+      member.Joined_At__c = now;
+      member.Removed_At__c = null;
     }
-    return valid;
   }
 }

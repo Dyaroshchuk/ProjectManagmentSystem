@@ -1,11 +1,11 @@
 /**
- * @description Workspace isolation through public groups and Apex managed sharing.
- * Each workspace gets three nested groups (Admins ⊂ Editors ⊂ Viewers); records are
- * shared to the groups once, and membership changes only touch GroupMember rows.
+ * @description Workspace isolation through public groups and Apex managed sharing: reads
+ * and writes Group, GroupMember, Workspace__c and its shares. Group rules (names, nesting,
+ * role -> group) live in {@link WorkspaceGroups}.
  *
  * {@code without sharing} and SYSTEM_MODE by design (HLD/LLD rule 5): group and share
  * maintenance must work whoever triggered it. Callers are trusted framework code
- * (triggers, queueables), never user input directly.
+ * (triggers, queueables, services after their role checks), never user input directly.
  *
  * Group/GroupMember (setup objects) and Workspace__c/__Share (non-setup) are written in
  * separate methods so callers can run them in separate transactions (no mixed DML).
@@ -15,20 +15,6 @@ public without sharing class SharingService {
   public static final String ADMINS_ACCESS = 'Edit';
   /** @description Workspace__c share access for the Viewers group. */
   public static final String VIEWERS_ACCESS = 'Read';
-
-  /** @description Group suffixes, from most to least privileged. */
-  public static final List<String> GROUP_SUFFIXES = new List<String>{
-    'Admins',
-    'Editors',
-    'Viewers'
-  };
-
-  private static final Map<String, String> SUFFIX_BY_ROLE = new Map<String, String>{
-    'Owner' => 'Admins',
-    'Admin' => 'Admins',
-    'Member' => 'Editors',
-    'Viewer' => 'Viewers'
-  };
 
   /**
    * @description Service instance; tests may replace it with a stub.
@@ -53,19 +39,26 @@ public without sharing class SharingService {
    */
   public Map<Id, WorkspaceGroups> createWorkspaceGroups(Set<Id> workspaceIds) {
     Map<Id, WorkspaceGroups> result = new Map<Id, WorkspaceGroups>();
-    if (workspaceIds == null || workspaceIds.isEmpty()) {
+    if (workspaceIds.isEmpty()) {
       return result;
     }
-    List<Workspace__c> workspaces = [
-      SELECT Id, Name
-      FROM Workspace__c
-      WHERE Id IN :workspaceIds
-      WITH SYSTEM_MODE
-    ];
-    Map<String, Group> groupByDeveloperName = existingGroups(workspaces);
-    insertMissingGroups(workspaces, groupByDeveloperName);
-    for (Workspace__c ws : workspaces) {
-      result.put(ws.Id, new WorkspaceGroups(ws.Id, groupByDeveloperName));
+    Map<Id, Workspace__c> workspaces = new Map<Id, Workspace__c>(
+      [
+        SELECT Id, Name
+        FROM Workspace__c
+        WHERE Id IN :workspaceIds
+        WITH SYSTEM_MODE
+      ]
+    );
+    Map<String, Group> groupByDeveloperName = existingGroups(
+      workspaces.keySet()
+    );
+    insertMissingGroups(workspaces.values(), groupByDeveloperName);
+    for (Id workspaceId : workspaces.keySet()) {
+      result.put(
+        workspaceId,
+        new WorkspaceGroups(workspaceId, groupByDeveloperName)
+      );
     }
     insertMissingGroupMembers(desiredGroupMembers(result));
     return result;
@@ -77,9 +70,6 @@ public without sharing class SharingService {
    * @param groupsByWorkspace groups per workspace, from {@link #createWorkspaceGroups(Set<Id>)}
    */
   public void applyWorkspaceGroups(Map<Id, WorkspaceGroups> groupsByWorkspace) {
-    if (groupsByWorkspace == null || groupsByWorkspace.isEmpty()) {
-      return;
-    }
     List<Workspace__c> updates = new List<Workspace__c>();
     List<Workspace__Share> shares = new List<Workspace__Share>();
     for (WorkspaceGroups groups : groupsByWorkspace.values()) {
@@ -98,6 +88,58 @@ public without sharing class SharingService {
     Database.insert(shares, System.AccessLevel.SYSTEM_MODE);
   }
 
+  /**
+   * @description Moves each member into the group of their role and out of their
+   * workspace's other two groups; removed members leave all three. Only the member's own
+   * workspace groups are touched. Members of workspaces whose groups don't exist yet are
+   * skipped (group creation adds them). Setup-object DML only.
+   * @param memberIds changed members
+   */
+  public void syncMemberGroups(Set<Id> memberIds) {
+    // Callers (GroupSyncQueueable) never pass an empty set; an empty one just finds nothing.
+    List<Workspace_Member__c> members = [
+      SELECT Workspace__c, User__c, Role__c, Status__c
+      FROM Workspace_Member__c
+      WHERE Id IN :memberIds AND User__c != NULL
+      WITH SYSTEM_MODE
+    ];
+    Map<Id, WorkspaceGroups> groupsByWorkspace = completeGroups(members);
+    Map<String, GroupMember> currentByKey = currentMemberships(
+      members,
+      groupsByWorkspace
+    );
+    List<GroupMember> toInsert = new List<GroupMember>();
+    for (GroupMember desired : membershipsFor(members, groupsByWorkspace)) {
+      if (currentByKey.remove(key(desired)) == null) {
+        toInsert.add(desired);
+      }
+    }
+    // What is left are memberships in a group the member no longer belongs to.
+    Database.delete(currentByKey.values(), System.AccessLevel.SYSTEM_MODE);
+    Database.insert(toInsert, System.AccessLevel.SYSTEM_MODE);
+  }
+
+  /**
+   * @description Changes workspace owners (system mode: changing OwnerId needs transfer
+   * rights the caller's sharing doesn't give). Callers check who may transfer; the
+   * Workspace trigger checks the new owner and swaps the member roles.
+   * @param newOwnerByWorkspace new owner user per workspace
+   */
+  public void transferWorkspaceOwnership(Map<Id, Id> newOwnerByWorkspace) {
+    List<Workspace__c> updates = new List<Workspace__c>();
+    for (Id workspaceId : newOwnerByWorkspace.keySet()) {
+      updates.add(
+        new Workspace__c(
+          Id = workspaceId,
+          OwnerId = newOwnerByWorkspace.get(workspaceId)
+        )
+      );
+    }
+    Database.update(updates, System.AccessLevel.SYSTEM_MODE);
+  }
+
+  // ---- Helpers -----------------------------------------------------------------
+
   private static Workspace__Share share(
     Id workspaceId,
     Id groupId,
@@ -111,16 +153,13 @@ public without sharing class SharingService {
     );
   }
 
+  private static String key(GroupMember gm) {
+    return gm.GroupId + ':' + gm.UserOrGroupId;
+  }
+
   // Groups of these workspaces that already exist (rerun after a partial failure).
-  private static Map<String, Group> existingGroups(
-    List<Workspace__c> workspaces
-  ) {
-    Set<String> developerNames = new Set<String>();
-    for (Workspace__c ws : workspaces) {
-      for (String suffix : GROUP_SUFFIXES) {
-        developerNames.add(groupDeveloperName(ws.Id, suffix));
-      }
-    }
+  private static Map<String, Group> existingGroups(Set<Id> workspaceIds) {
+    Set<String> developerNames = WorkspaceGroups.developerNames(workspaceIds);
     Map<String, Group> groupByDeveloperName = new Map<String, Group>();
     for (Group g : [
       SELECT Id, DeveloperName
@@ -140,11 +179,11 @@ public without sharing class SharingService {
   ) {
     List<Group> toInsert = new List<Group>();
     for (Workspace__c ws : workspaces) {
-      for (String suffix : GROUP_SUFFIXES) {
-        String developerName = groupDeveloperName(ws.Id, suffix);
+      for (String suffix : WorkspaceGroups.SUFFIXES) {
+        String developerName = WorkspaceGroups.developerName(ws.Id, suffix);
         if (!groupByDeveloperName.containsKey(developerName)) {
           Group g = new Group(
-            Name = groupLabel(ws.Name, suffix),
+            Name = WorkspaceGroups.label(ws.Name, suffix),
             DeveloperName = developerName,
             Type = 'Regular',
             DoesIncludeBosses = false
@@ -157,44 +196,47 @@ public without sharing class SharingService {
     Database.insert(toInsert, System.AccessLevel.SYSTEM_MODE);
   }
 
-  // Nesting (Admins in Editors, Editors in Viewers) plus active members by role.
+  // Nesting plus active members by role, for new workspaces.
   private static List<GroupMember> desiredGroupMembers(
     Map<Id, WorkspaceGroups> groupsByWorkspace
   ) {
     List<GroupMember> desired = new List<GroupMember>();
     for (WorkspaceGroups groups : groupsByWorkspace.values()) {
-      desired.add(
-        new GroupMember(
-          GroupId = groups.editorsId,
-          UserOrGroupId = groups.adminsId
-        )
-      );
-      desired.add(
-        new GroupMember(
-          GroupId = groups.viewersId,
-          UserOrGroupId = groups.editorsId
-        )
-      );
+      desired.addAll(groups.nesting());
     }
     Set<Id> workspaceIds = groupsByWorkspace.keySet();
-    for (Workspace_Member__c member : [
-      SELECT Workspace__c, User__c, Role__c
-      FROM Workspace_Member__c
-      WHERE
-        Workspace__c IN :workspaceIds
-        AND Status__c = 'Active'
-        AND User__c != NULL
-      WITH SYSTEM_MODE
-    ]) {
+    desired.addAll(
+      membershipsFor(
+        [
+          SELECT Workspace__c, User__c, Role__c, Status__c
+          FROM Workspace_Member__c
+          WHERE
+            Workspace__c IN :workspaceIds
+            AND Status__c = 'Active'
+            AND User__c != NULL
+          WITH SYSTEM_MODE
+        ],
+        groupsByWorkspace
+      )
+    );
+    return desired;
+  }
+
+  // The group membership each member should have (none for removed members or workspaces
+  // without groups).
+  private static List<GroupMember> membershipsFor(
+    List<Workspace_Member__c> members,
+    Map<Id, WorkspaceGroups> groupsByWorkspace
+  ) {
+    List<GroupMember> result = new List<GroupMember>();
+    for (Workspace_Member__c member : members) {
       WorkspaceGroups groups = groupsByWorkspace.get(member.Workspace__c);
-      Id groupId = groups.idForSuffix(SUFFIX_BY_ROLE.get(member.Role__c));
-      if (groupId != null) {
-        desired.add(
-          new GroupMember(GroupId = groupId, UserOrGroupId = member.User__c)
-        );
+      GroupMember gm = groups == null ? null : groups.membershipFor(member);
+      if (gm != null) {
+        result.add(gm);
       }
     }
-    return desired;
+    return result;
   }
 
   private static void insertMissingGroupMembers(List<GroupMember> desired) {
@@ -209,88 +251,66 @@ public without sharing class SharingService {
       WHERE GroupId IN :groupIds
       WITH SYSTEM_MODE
     ]) {
-      existing.add(gm.GroupId + ':' + gm.UserOrGroupId);
+      existing.add(key(gm));
     }
     List<GroupMember> toInsert = new List<GroupMember>();
     for (GroupMember gm : desired) {
-      if (existing.add(gm.GroupId + ':' + gm.UserOrGroupId)) {
+      if (existing.add(key(gm))) {
         toInsert.add(gm);
       }
     }
     Database.insert(toInsert, System.AccessLevel.SYSTEM_MODE);
   }
 
-  private static String groupLabel(String workspaceName, String suffix) {
-    return 'PMIMP ' + workspaceName.abbreviate(25) + ' ' + suffix;
-  }
-
-  /**
-   * @description Unique developer name of a workspace group, e.g. PMIMP_a01..._Admins.
-   * @param workspaceId workspace
-   * @param suffix Admins, Editors or Viewers
-   * @return developer name
-   */
-  public static String groupDeveloperName(Id workspaceId, String suffix) {
-    return 'PMIMP_' + workspaceId + '_' + suffix;
-  }
-
-  /**
-   * @description The three public groups of one workspace.
-   */
-  public class WorkspaceGroups {
-    /** @description Workspace the groups belong to. */
-    public Id workspaceId { get; private set; }
-    /** @description Admins group (Owner and Admins). */
-    public Id adminsId { get; private set; }
-    /** @description Editors group (Members; contains Admins). */
-    public Id editorsId { get; private set; }
-    /** @description Viewers group (Viewers; contains Editors). */
-    public Id viewersId { get; private set; }
-
-    /**
-     * @description Collects a workspace's groups by developer name.
-     * @param workspaceId workspace
-     * @param groupByDeveloperName groups with IDs
-     */
-    public WorkspaceGroups(
-      Id workspaceId,
-      Map<String, Group> groupByDeveloperName
-    ) {
-      this.workspaceId = workspaceId;
-      this.adminsId = groupByDeveloperName.get(
-          groupDeveloperName(workspaceId, 'Admins')
-        )
-        .Id;
-      this.editorsId = groupByDeveloperName.get(
-          groupDeveloperName(workspaceId, 'Editors')
-        )
-        .Id;
-      this.viewersId = groupByDeveloperName.get(
-          groupDeveloperName(workspaceId, 'Viewers')
-        )
-        .Id;
-    }
-
-    /**
-     * @description Group ID for a suffix (Admins, Editors, Viewers).
-     * @param suffix group suffix
-     * @return group ID or null
-     */
-    public Id idForSuffix(String suffix) {
-      switch on suffix {
-        when 'Admins' {
-          return adminsId;
-        }
-        when 'Editors' {
-          return editorsId;
-        }
-        when 'Viewers' {
-          return viewersId;
-        }
-        when else {
-          return null;
-        }
+  // Current GroupMember rows of each member's user in their own workspace's groups.
+  private static Map<String, GroupMember> currentMemberships(
+    List<Workspace_Member__c> members,
+    Map<Id, WorkspaceGroups> groupsByWorkspace
+  ) {
+    Set<String> ownedKeys = new Set<String>();
+    Set<Id> groupIds = new Set<Id>();
+    Set<Id> userIds = new Set<Id>();
+    for (Workspace_Member__c member : members) {
+      WorkspaceGroups groups = groupsByWorkspace.get(member.Workspace__c);
+      for (Id groupId : groups == null ? new List<Id>() : groups.allIds()) {
+        ownedKeys.add(groupId + ':' + member.User__c);
+        groupIds.add(groupId);
+        userIds.add(member.User__c);
       }
     }
+    Map<String, GroupMember> result = new Map<String, GroupMember>();
+    for (GroupMember gm : [
+      SELECT Id, GroupId, UserOrGroupId
+      FROM GroupMember
+      WHERE GroupId IN :groupIds AND UserOrGroupId IN :userIds
+      WITH SYSTEM_MODE
+    ]) {
+      if (ownedKeys.contains(key(gm))) {
+        result.put(key(gm), gm);
+      }
+    }
+    return result;
+  }
+
+  // Groups of the members' workspaces, for workspaces whose three groups exist.
+  private static Map<Id, WorkspaceGroups> completeGroups(
+    List<Workspace_Member__c> members
+  ) {
+    Set<Id> workspaceIds = new Set<Id>();
+    for (Workspace_Member__c member : members) {
+      workspaceIds.add(member.Workspace__c);
+    }
+    Map<String, Group> groupByDeveloperName = existingGroups(workspaceIds);
+    Map<Id, WorkspaceGroups> result = new Map<Id, WorkspaceGroups>();
+    for (Id workspaceId : workspaceIds) {
+      WorkspaceGroups groups = new WorkspaceGroups(
+        workspaceId,
+        groupByDeveloperName
+      );
+      if (groups.isComplete()) {
+        result.put(workspaceId, groups);
+      }
+    }
+    return result;
   }
 }

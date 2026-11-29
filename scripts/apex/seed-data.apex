@@ -72,7 +72,33 @@ if (demoWorkspaces.isEmpty()) {
 }
 
 // ---- Members (task 1.6) ------------------------------------------------------
-// TODO: admin = Admin, member = Member, viewer = Viewer via MembershipService.
+// admin = Admin, member = Member, viewer = Viewer. The outsider stays out (isolation demo).
+// Users who are already active members are skipped; removed ones are reactivated.
+Map<String, String> roleByPersona = new Map<String, String>{
+    'admin' => 'Admin',
+    'member' => 'Member',
+    'viewer' => 'Viewer'
+};
+Set<Id> activeMemberIds = new Set<Id>();
+for (Workspace_Member__c m : [
+    SELECT User__c
+    FROM Workspace_Member__c
+    WHERE Workspace__c = :demoWorkspace.Id AND Status__c = 'Active'
+    WITH USER_MODE
+]) {
+    activeMemberIds.add(m.User__c);
+}
+List<MembershipService.NewMember> memberRequests = new List<MembershipService.NewMember>();
+for (String persona : roleByPersona.keySet()) {
+    Id userId = userIdByPersona.get(persona);
+    if (!activeMemberIds.contains(userId)) {
+        memberRequests.add(new MembershipService.NewMember(demoWorkspace.Id, userId, roleByPersona.get(persona)));
+    }
+}
+if (!memberRequests.isEmpty()) {
+    MembershipService.instance.addMembers(memberRequests);
+}
+System.debug(LoggingLevel.ERROR, 'PMIMP seed data: members added ' + memberRequests.size());
 
 // ---- Projects and workflows (task 2.x) --------------------------------------
 // TODO

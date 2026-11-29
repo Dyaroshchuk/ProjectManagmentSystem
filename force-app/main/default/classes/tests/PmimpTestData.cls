@@ -96,4 +96,66 @@ public class PmimpTestData {
       next.execute(null);
     }
   }
+
+  /**
+   * @description Workspace owned by {@code owner} with its groups and shares already set
+   * up (what the queueables do in production), so tests see real group-based access.
+   * @param owner owner, needs PMIMP_User and PMIMP_Workspace_Creator
+   * @param name workspace name
+   * @return the workspace
+   */
+  public static Workspace__c createWorkspace(User owner, String name) {
+    Workspace__c ws = new Workspace__c(Name = name);
+    System.runAs(owner) {
+      insert ws;
+    }
+    Map<Id, WorkspaceGroups> groups;
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      groups = SharingService.instance.createWorkspaceGroups(
+        new Set<Id>{ ws.Id }
+      );
+    }
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      SharingService.instance.applyWorkspaceGroups(groups);
+    }
+    return ws;
+  }
+
+  /**
+   * @description Runs the member group sync synchronously (what SYNC_MEMBERS does async).
+   * @param memberIds members to sync
+   */
+  public static void syncMemberGroups(Set<Id> memberIds) {
+    System.runAs(new User(Id = UserInfo.getUserId())) {
+      SharingService.instance.syncMemberGroups(memberIds);
+    }
+  }
+
+  /**
+   * @description Suffixes (Admins, Editors, Viewers) of the workspace groups the user is a
+   * direct member of.
+   * @param workspaceId workspace
+   * @param userId user
+   * @return group suffixes
+   */
+  public static Set<String> groupsOf(Id workspaceId, Id userId) {
+    Map<String, String> suffixByName = new Map<String, String>();
+    for (String suffix : WorkspaceGroups.SUFFIXES) {
+      suffixByName.put(
+        WorkspaceGroups.developerName(workspaceId, suffix),
+        suffix
+      );
+    }
+    Set<String> names = suffixByName.keySet();
+    Set<String> result = new Set<String>();
+    for (GroupMember gm : [
+      SELECT Group.DeveloperName
+      FROM GroupMember
+      WHERE Group.DeveloperName IN :names AND UserOrGroupId = :userId
+      WITH SYSTEM_MODE
+    ]) {
+      result.add(suffixByName.get(gm.Group.DeveloperName));
+    }
+    return result;
+  }
 }

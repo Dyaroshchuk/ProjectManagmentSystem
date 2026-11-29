@@ -2,10 +2,8 @@
 private class GroupSyncTest {
   // Business data is created as a PMIMP user; group setup (setup objects) runs in a
   // separate runAs block, as it runs in its own queueable in production (no mixed DML).
-  private static Map<Id, SharingService.WorkspaceGroups> createGroups(
-    Id workspaceId
-  ) {
-    Map<Id, SharingService.WorkspaceGroups> groups;
+  private static Map<Id, WorkspaceGroups> createGroups(Id workspaceId) {
+    Map<Id, WorkspaceGroups> groups;
     System.runAs(new User(Id = UserInfo.getUserId())) {
       groups = SharingService.instance.createWorkspaceGroups(
         new Set<Id>{ workspaceId }
@@ -54,8 +52,8 @@ private class GroupSyncTest {
   // Groups are setup data and not isolated in tests: count only this workspace's groups.
   private static Set<String> groupNames(Id workspaceId) {
     Set<String> names = new Set<String>();
-    for (String suffix : SharingService.GROUP_SUFFIXES) {
-      names.add(SharingService.groupDeveloperName(workspaceId, suffix));
+    for (String suffix : WorkspaceGroups.SUFFIXES) {
+      names.add(WorkspaceGroups.developerName(workspaceId, suffix));
     }
     return names;
   }
@@ -84,7 +82,7 @@ private class GroupSyncTest {
       }
     );
 
-    SharingService.WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
+    WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
 
     Assert.areEqual(
       new Set<Id>{ owner.Id, users[0].Id },
@@ -123,7 +121,7 @@ private class GroupSyncTest {
       update member;
     }
 
-    SharingService.WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
+    WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
     Assert.isFalse(membersOf(groups.editorsId).contains(removedUser.Id));
     Assert.isTrue(membersOf(groups.adminsId).contains(owner.Id));
   }
@@ -136,11 +134,11 @@ private class GroupSyncTest {
       'Twice',
       new Map<String, User>()
     );
-    SharingService.WorkspaceGroups first = createGroups(ws.Id).get(ws.Id);
+    WorkspaceGroups first = createGroups(ws.Id).get(ws.Id);
     Integer membersAfterFirst = groupMemberCount(ws.Id);
     Set<String> names = groupNames(ws.Id);
 
-    SharingService.WorkspaceGroups second = createGroups(ws.Id).get(ws.Id);
+    WorkspaceGroups second = createGroups(ws.Id).get(ws.Id);
 
     Assert.areEqual(first.adminsId, second.adminsId);
     Assert.areEqual(first.editorsId, second.editorsId);
@@ -170,7 +168,7 @@ private class GroupSyncTest {
       'A workspace name that is far longer than forty characters',
       new Map<String, User>()
     );
-    SharingService.WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
+    WorkspaceGroups groups = createGroups(ws.Id).get(ws.Id);
     Group admins = [
       SELECT Name, DeveloperName
       FROM Group
@@ -178,7 +176,7 @@ private class GroupSyncTest {
       WITH SYSTEM_MODE
     ];
     Assert.areEqual(
-      SharingService.groupDeveloperName(ws.Id, 'Admins'),
+      WorkspaceGroups.developerName(ws.Id, 'Admins'),
       admins.DeveloperName
     );
     Assert.isTrue(admins.Name.length() <= 40, admins.Name);
@@ -193,9 +191,12 @@ private class GroupSyncTest {
       SharingService.instance.createWorkspaceGroups(new Set<Id>()).isEmpty()
     );
     Assert.isTrue(
-      SharingService.instance.createWorkspaceGroups(null).isEmpty()
+      SharingService.instance.createWorkspaceGroups(new Set<Id>()).isEmpty()
     );
-    SharingService.instance.applyWorkspaceGroups(null);
+    SharingService.instance.applyWorkspaceGroups(
+      new Map<Id, WorkspaceGroups>()
+    );
+    SharingService.instance.syncMemberGroups(new Set<Id>());
     GroupSyncQueueable.start(new Set<Id>());
     Assert.areEqual(0, Limits.getQueueableJobs());
   }

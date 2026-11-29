@@ -119,8 +119,8 @@ private class WorkspaceServiceTest {
     // Groups are setup data and not isolated in tests: count only these workspaces' groups.
     Set<String> groupNames = new Set<String>();
     for (Workspace__c ws : [SELECT Id FROM Workspace__c WITH SYSTEM_MODE]) {
-      for (String suffix : SharingService.GROUP_SUFFIXES) {
-        groupNames.add(SharingService.groupDeveloperName(ws.Id, suffix));
+      for (String suffix : WorkspaceGroups.SUFFIXES) {
+        groupNames.add(WorkspaceGroups.developerName(ws.Id, suffix));
       }
     }
     Assert.areEqual(

@@ -51,4 +51,63 @@
         <shortDescription>Workspace member needs a role</shortDescription>
         <value>Select a role for the workspace member.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Not_Workspace_Admin</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription
+    >Only owners and admins manage the workspace</shortDescription>
+        <value>Only the workspace owner and admins can do this.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Already_Member</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>User is already an active member</shortDescription>
+        <value>This user is already an active member of the workspace.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_User_Inactive</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Inactive users cannot be added</shortDescription>
+        <value>Inactive users can't be added to a workspace.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Member_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workspace member not found</shortDescription>
+        <value>Workspace member not found.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Last_Owner</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Owner cannot be removed or demoted</shortDescription>
+        <value
+    >The workspace owner can't be removed or demoted. Transfer ownership first.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Single_Owner</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>A workspace has exactly one owner</shortDescription>
+        <value
+    >A workspace has exactly one owner. Use Transfer ownership to change it.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_New_Owner_Not_Member</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>New owner must be an active member</shortDescription>
+        <value>The new owner must be an active member of the workspace.</value>
+    </labels>
 </CustomLabels>
