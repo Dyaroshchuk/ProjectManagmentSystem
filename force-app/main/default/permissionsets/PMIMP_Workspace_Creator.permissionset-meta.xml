@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description
+  >Adds the right to create workspaces (Create on Workspace__c and the PMIMP_Create_Workspace custom permission checked by WorkspaceService). Assign with PMIMP_User.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>PMIMP Workspace Creator</label>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete
+    >false</allowDelete><allowEdit>false</allowEdit><allowRead
+    >true</allowRead><modifyAllRecords>false</modifyAllRecords><object
+    >Workspace__c</object><viewAllRecords
+    >false</viewAllRecords></objectPermissions>
+    <customPermissions><enabled>true</enabled><name
+    >PMIMP_Create_Workspace</name></customPermissions>
+</PermissionSet>
