@@ -46,6 +46,7 @@ public with sharing class WorkflowTriggerHandler extends TriggerHandler {
    * @param newMap new workflows
    */
   public override void afterInsert(Map<Id, SObject> newMap) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), null);
     forgetCached(newMap.values());
   }
 
@@ -58,6 +59,7 @@ public with sharing class WorkflowTriggerHandler extends TriggerHandler {
     Map<Id, SObject> newMap,
     Map<Id, SObject> oldMap
   ) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), oldMap);
     forgetCached(newMap.values());
   }
 

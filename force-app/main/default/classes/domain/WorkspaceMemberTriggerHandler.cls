@@ -69,6 +69,7 @@ public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
    * @param newMap new members
    */
   public override void afterInsert(Map<Id, SObject> newMap) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), null);
     GroupSyncQueueable.syncMembers(newMap.keySet());
   }
 
@@ -81,6 +82,7 @@ public with sharing class WorkspaceMemberTriggerHandler extends TriggerHandler {
     Map<Id, SObject> newMap,
     Map<Id, SObject> oldMap
   ) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), oldMap);
     Set<Id> changed = new Set<Id>();
     for (
       Workspace_Member__c member : (List<Workspace_Member__c>) newMap.values()

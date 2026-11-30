@@ -88,6 +88,7 @@ public with sharing class ProjectTriggerHandler extends TriggerHandler {
    * @param newMap new projects
    */
   public override void afterInsert(Map<Id, SObject> newMap) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), null);
     List<Project__c> projects = (List<Project__c>) newMap.values();
     try {
       WorkflowService.instance.createWorkflowsForNewProjects(projects);
@@ -125,5 +126,17 @@ public with sharing class ProjectTriggerHandler extends TriggerHandler {
       ErrorCodes.VALIDATION,
       String.format(template, new List<Object>{ prefix })
     );
+  }
+
+  /**
+   * @description Logs project changes (archive, restore, rename).
+   * @param newMap projects after the change
+   * @param oldMap projects before the change
+   */
+  public override void afterUpdate(
+    Map<Id, SObject> newMap,
+    Map<Id, SObject> oldMap
+  ) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), oldMap);
   }
 }

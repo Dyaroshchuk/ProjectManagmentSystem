@@ -82,6 +82,7 @@ public with sharing class WorkItemTriggerHandler extends TriggerHandler {
    * @param newMap new items
    */
   public override void afterInsert(Map<Id, SObject> newMap) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), null);
     SharingService.instance.shareWithWorkspaceGroups(
       newMap.values(),
       SharingService.WORK_ITEM_ACCESS
@@ -99,6 +100,7 @@ public with sharing class WorkItemTriggerHandler extends TriggerHandler {
     Map<Id, SObject> newMap,
     Map<Id, SObject> oldMap
   ) {
+    ActivityPublisher.instance.publishChanges(newMap.values(), oldMap);
     WorkItemArchiveCascade.cascade(newMap, oldMap);
     ParentReopen.reopen((List<Work_Item__c>) newMap.values(), oldMap);
   }
