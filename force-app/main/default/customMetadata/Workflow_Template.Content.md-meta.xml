@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomMetadata
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+>
+    <label>Content</label>
+    <protected>false</protected>
+    <values>
+        <field>Definition__c</field>
+        <value
+      xsi:type="xsd:string"
+    >{"schemaVersion":1,"defaultStatus":"IDEA","statuses":[{"key":"IDEA","label":"Idea","category":"NOT_STARTED","order":1,"color":"#9AA5B1"},{"key":"DRAFTING","label":"Drafting","category":"IN_PROGRESS","order":2,"color":"#2F80ED"},{"key":"EDITING","label":"Editing","category":"IN_PROGRESS","order":3,"color":"#F2994A"},{"key":"PUBLISHED","label":"Published","category":"DONE","order":4,"color":"#27AE60"}]}</value>
+    </values>
+    <values>
+        <field>Is_Default__c</field>
+        <value xsi:type="xsd:boolean">false</value>
+    </values>
+    <values>
+        <field>Sort_Order__c</field>
+        <value xsi:type="xsd:double">3</value>
+    </values>
+</CustomMetadata>

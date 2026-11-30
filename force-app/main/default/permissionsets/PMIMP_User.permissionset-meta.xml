@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <customMetadataTypeAccesses>
+        <enabled>true</enabled>
+        <name>Workflow_Template__mdt</name>
+    </customMetadataTypeAccesses>
     <description
-  >Base access for every PMIMP user: business objects (no Create on Workspace, no Delete), Read on Activity Log, no field access to Project.Last_Item_Number__c. Record access comes from workspace membership (sharing), not from this set.</description>
+  >Base PMIMP access: business objects (no Create on Workspace, no Delete), Read on Activity Log and workflow templates, no access to Last_Item_Number__c. Record access comes from workspace membership.</description>
     <hasActivationRequired>false</hasActivationRequired>
     <label>PMIMP User</label>
     <objectPermissions><allowCreate>false</allowCreate><allowDelete

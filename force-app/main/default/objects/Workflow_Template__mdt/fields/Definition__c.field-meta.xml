@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Definition__c</fullName>
+    <description
+  >Workflow JSON (same format as Workflow__c.Definition__c): schemaVersion, defaultStatus, statuses, optional transitions.</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Definition</label>
+    <length>32768</length>
+    <type>LongTextArea</type>
+    <visibleLines>10</visibleLines>
+</CustomField>
