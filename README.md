@@ -43,6 +43,7 @@ npm install
 sf org create scratch -f config/project-scratch-def.json -a pmimp -d -y 7
 sf project deploy start -o pmimp
 npm run seed                      # demo users + sample data (rerunnable)
+sf apex run -o pmimp -f scripts/apex/schedule-jobs.apex   # nightly maintenance job (once per org)
 sf org open -o pmimp
 ```
 
@@ -119,7 +120,7 @@ force-app/main/default/
   triggers/       one logic-free trigger per object
   lwc/            Lightning Web Components (board, cards, modals, timeline)
   objects/  customMetadata/  permissionsets/  flows/  labels/
-scripts/apex/     create-demo-users.apex, seed-data.apex
+scripts/apex/     create-demo-users.apex, seed-data.apex, schedule-jobs.apex
 config/           scratch org definition
 .github/          CI workflow
 ```
