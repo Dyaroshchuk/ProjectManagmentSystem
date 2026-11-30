@@ -1,0 +1,17 @@
+.card {
+  margin-bottom: var(--slds-g-spacing-2, 0.5rem);
+}
+
+.title {
+  overflow-wrap: anywhere;
+}
+
+.priority_highest,
+.priority_high {
+  --slds-c-badge-color-background: #fde8e8;
+}
+
+.priority_lowest,
+.priority_low {
+  --slds-c-badge-color-background: #eef4ff;
+}

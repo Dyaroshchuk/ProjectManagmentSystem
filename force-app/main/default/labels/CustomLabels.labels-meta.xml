@@ -471,4 +471,101 @@
         <shortDescription>Move request incomplete</shortDescription>
         <value>Choose the item to move.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Board_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board card title</shortDescription>
+        <value>Board</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Loading</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board loading text</shortDescription>
+        <value>Loading the board</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Read_Only</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board read-only banner</shortDescription>
+        <value
+    >This project or its workspace is archived, so the board is read-only.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Load_More</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Load more button</shortDescription>
+        <value>Load more</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Empty_Column</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty column text</shortDescription>
+        <value>No items</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Item_Count</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Column item count</shortDescription>
+        <value>{0} items</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Error_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board load error title</shortDescription>
+        <value>The board could not be loaded.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Retry</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Retry button</shortDescription>
+        <value>Try again</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Subtask</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Subtask badge</shortDescription>
+        <value>Subtask</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Unassigned</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No assignee text</shortDescription>
+        <value>Unassigned</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Due</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Due date prefix</shortDescription>
+        <value>Due</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Parent</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent item prefix</shortDescription>
+        <value>Parent</value>
+    </labels>
 </CustomLabels>

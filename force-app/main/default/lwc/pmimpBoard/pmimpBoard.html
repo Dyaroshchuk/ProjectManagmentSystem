@@ -1,0 +1,47 @@
+<template>
+  <lightning-card title={labels.boardTitle} icon-name="standard:work_queue">
+    <div class="slds-is-relative slds-p-horizontal_small">
+      <template lwc:if={isLoading}>
+        <lightning-spinner
+          alternative-text={labels.loading}
+          size="small"
+        ></lightning-spinner>
+      </template>
+
+      <template lwc:if={error}>
+        <div class="error slds-p-around_medium" role="alert">
+          <p class="slds-text-heading_small">{labels.errorTitle}</p>
+          <p class="message slds-text-color_error slds-m-vertical_x-small">
+            {error.message}
+          </p>
+          <lightning-button
+            class="retry"
+            label={labels.retry}
+            onclick={handleRetry}
+          ></lightning-button>
+        </div>
+      </template>
+
+      <template lwc:if={showBoard}>
+        <template lwc:if={readOnly}>
+          <div
+            class="read-only slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small"
+            role="alert"
+          >
+            {labels.readOnly}
+          </div>
+        </template>
+        <div class="board">
+          <template for:each={columns} for:item="column">
+            <c-pmimp-board-column
+              key={column.statusKey}
+              column={column}
+              read-only={readOnly}
+              onloadmore={handleLoadMore}
+            ></c-pmimp-board-column>
+          </template>
+        </div>
+      </template>
+    </div>
+  </lightning-card>
+</template>

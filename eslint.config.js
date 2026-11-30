@@ -6,6 +6,14 @@ const lwcConfig = require("@salesforce/eslint-config-lwc/recommended");
 const globals = require("globals");
 
 module.exports = defineConfig([
+  // Jest version for eslint-plugin-jest: Code Analyzer runs its own ESLint copy, which
+  // can't find the project's jest package to detect it.
+  {
+    settings: {
+      jest: { version: 29 }
+    }
+  },
+
   // Aura configuration
   {
     files: ["**/aura/**/*.js"],
@@ -23,7 +31,9 @@ module.exports = defineConfig([
     files: ["**/lwc/**/*.test.js"],
     extends: [lwcConfig],
     rules: {
-      "@lwc/lwc/no-unexpected-wire-adapter-usages": "off"
+      "@lwc/lwc/no-unexpected-wire-adapter-usages": "off",
+      // Tests wait for promises and re-renders with setTimeout.
+      "@lwc/lwc/no-async-operation": "off"
     },
     languageOptions: {
       globals: {

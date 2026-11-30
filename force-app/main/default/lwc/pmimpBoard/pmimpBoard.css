@@ -1,0 +1,11 @@
+:host {
+  --pmimp-board-min-height: 12rem;
+}
+
+.board {
+  display: flex;
+  gap: var(--slds-g-spacing-3, 0.75rem);
+  overflow-x: auto;
+  padding-bottom: var(--slds-g-spacing-2, 0.5rem);
+  min-height: var(--pmimp-board-min-height);
+}

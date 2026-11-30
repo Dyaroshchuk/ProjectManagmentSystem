@@ -1,0 +1,31 @@
+:host {
+  --pmimp-column-width: 18rem;
+  --pmimp-column-accent-width: 4px;
+  --pmimp-column-accent-color: #c9c9c9;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  width: var(--pmimp-column-width);
+  min-width: var(--pmimp-column-width);
+  max-height: 75vh;
+  border-radius: var(--slds-g-radius-border-1, 0.25rem);
+}
+
+.column-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--slds-g-spacing-2, 0.5rem);
+  padding: var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-3, 0.75rem);
+  border-top: var(--pmimp-column-accent-width) solid
+    var(--pmimp-column-accent-color);
+  border-radius: var(--slds-g-radius-border-1, 0.25rem)
+    var(--slds-g-radius-border-1, 0.25rem) 0 0;
+}
+
+.items {
+  overflow-y: auto;
+  padding: 0 var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-2, 0.5rem);
+}

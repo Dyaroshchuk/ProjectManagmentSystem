@@ -1,0 +1,45 @@
+<template>
+  <article class="card slds-box slds-box_x-small slds-theme_default">
+    <header
+      class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center"
+    >
+      <a href="#" class="key slds-text-title" onclick={handleOpen}
+        >{item.key}</a
+      >
+      <template lwc:if={item.priority}>
+        <span class={priorityClass}>
+          <lightning-badge label={item.priority}></lightning-badge>
+        </span>
+      </template>
+    </header>
+    <p class="title slds-m-vertical_xx-small">{item.title}</p>
+    <template lwc:if={item.isSubtask}>
+      <div
+        class="subtask slds-text-body_small slds-truncate"
+        title={parentText}
+      >
+        <lightning-badge
+          label={labels.subtask}
+          class="slds-m-right_xx-small"
+        ></lightning-badge>
+        <span class="parent">{labels.parent}: {parentText}</span>
+      </div>
+    </template>
+    <footer
+      class="slds-grid slds-grid_align-spread slds-text-body_small slds-text-color_weak slds-m-top_xx-small"
+    >
+      <span class="assignee slds-truncate">{assigneeName}</span>
+      <template lwc:if={hasDue}>
+        <span class="due">
+          {labels.due}
+          <lightning-formatted-date-time
+            value={item.dueAt}
+            year="numeric"
+            month="short"
+            day="2-digit"
+          ></lightning-formatted-date-time>
+        </span>
+      </template>
+    </footer>
+  </article>
+</template>

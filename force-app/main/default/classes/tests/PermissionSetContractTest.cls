@@ -50,6 +50,33 @@ private class PermissionSetContractTest {
       ] > 0;
   }
 
+  private static Boolean hasClassAccess(String permSet, String className) {
+    ApexClass cls = [
+      SELECT Id
+      FROM ApexClass
+      WHERE Name = :className AND NamespacePrefix = NULL
+      WITH SYSTEM_MODE
+    ];
+    return [
+        SELECT COUNT()
+        FROM SetupEntityAccess
+        WHERE Parent.Name = :permSet AND SetupEntityId = :cls.Id
+        WITH SYSTEM_MODE
+      ] > 0;
+  }
+
+  @IsTest
+  static void userCanCallTheLwcControllers() {
+    for (
+      String controller : new List<String>{
+        'BoardController',
+        'WorkItemController'
+      }
+    ) {
+      Assert.isTrue(hasClassAccess('PMIMP_User', controller), controller);
+    }
+  }
+
   @IsTest
   static void userHasBusinessObjectsButNoWorkspaceCreate() {
     ObjectPermissions workspace = objectAccess('PMIMP_User', 'Workspace__c');

@@ -1,0 +1,35 @@
+<template>
+  <section class="column slds-theme_shade" aria-label={column.label}>
+    <header class="column-header" style={headerStyle}>
+      <h2
+        class="label slds-text-heading_small slds-truncate"
+        title={column.label}
+      >
+        {column.label}
+      </h2>
+      <span class="count slds-text-body_small slds-text-color_weak"
+        >{countText}</span
+      >
+    </header>
+    <div class="items">
+      <template lwc:if={isEmpty}>
+        <p
+          class="empty slds-text-body_small slds-text-color_weak slds-p-around_x-small"
+        >
+          {labels.emptyColumn}
+        </p>
+      </template>
+      <template for:each={column.items} for:item="item">
+        <c-pmimp-card key={item.id} item={item}></c-pmimp-card>
+      </template>
+      <template lwc:if={column.hasMore}>
+        <lightning-button
+          class="load-more slds-align_absolute-center"
+          variant="base"
+          label={labels.loadMore}
+          onclick={handleLoadMore}
+        ></lightning-button>
+      </template>
+    </div>
+  </section>
+</template>
