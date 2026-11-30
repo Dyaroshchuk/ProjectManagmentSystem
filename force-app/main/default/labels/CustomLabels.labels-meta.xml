@@ -1098,4 +1098,45 @@
         <shortDescription>Restore entry</shortDescription>
         <value>restored it</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_No_Endpoint</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No such API endpoint</shortDescription>
+        <value>There is no such endpoint. Check the method and the path.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_Record_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Record not found (API)</shortDescription>
+        <value>The record doesn't exist or you don't have access to it.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_Body_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>JSON body required</shortDescription>
+        <value>This request needs a JSON body.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_Invalid_Json</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Invalid JSON body</shortDescription>
+        <value
+    >The request body isn't valid JSON or doesn't match the expected shape.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_Invalid_Parameter</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Invalid query parameter</shortDescription>
+        <value>Invalid value for parameter {0}.</value>
+    </labels>
 </CustomLabels>
