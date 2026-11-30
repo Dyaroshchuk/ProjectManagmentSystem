@@ -38,7 +38,14 @@
         </template>
       </span>
     </header>
-    <p class="title slds-m-vertical_xx-small">{item.title}</p>
+    <p class="slds-m-vertical_xx-small">
+      <button
+        class="title slds-button slds-text-align_left"
+        onclick={handleEdit}
+      >
+        {item.title}
+      </button>
+    </p>
     <template lwc:if={item.isSubtask}>
       <div
         class="subtask slds-text-body_small slds-truncate"

@@ -60,6 +60,12 @@ export default class PmimpBoardColumn extends LightningElement {
     );
   }
 
+  handleCardOpen(event) {
+    this.dispatchEvent(
+      new CustomEvent("cardopen", { detail: { ...event.detail } })
+    );
+  }
+
   handleCardAction(event) {
     const { itemId, action, statusKey } = event.detail;
     const from = this.column.items.findIndex((item) => item.id === itemId);

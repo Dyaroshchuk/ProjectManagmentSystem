@@ -9,31 +9,13 @@
 private class MoveTest {
   @TestSetup
   static void setup() {
-    User owner = PmimpTestData.createUser('MovOwner', PmimpTestData.CREATOR);
-    User member = PmimpTestData.createUser('MovMember', PmimpTestData.USER);
-    User viewer = PmimpTestData.createUser('MovViewer', PmimpTestData.USER);
-    PmimpTestData.createUser('MovOutsider', PmimpTestData.USER);
-    Workspace__c ws = PmimpTestData.createWorkspace(owner, 'Move');
-    System.runAs(owner) {
-      MembershipService.instance.addMembers(
-        new List<MembershipService.NewMember>{
-          new MembershipService.NewMember(ws.Id, member.Id, 'Member'),
-          new MembershipService.NewMember(ws.Id, viewer.Id, 'Viewer')
-        }
-      );
-    }
-    PmimpTestData.syncMemberGroups(
-      new Map<Id, Workspace_Member__c>(
-          [
-            SELECT Id
-            FROM Workspace_Member__c
-            WHERE Workspace__c = :ws.Id
-            WITH SYSTEM_MODE
-          ]
-        )
-        .keySet()
-    );
-    Project__c project = PmimpTestData.createProject(owner, ws.Id, 'MOV');
+    Project__c project = PmimpTestData.createTeamProject('Mov', 'MOV');
+    User owner = [
+      SELECT Id
+      FROM User
+      WHERE LastName = 'MovOwner'
+      WITH SYSTEM_MODE
+    ];
     PmimpTestData.createItems(
       owner,
       project,

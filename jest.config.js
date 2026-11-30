@@ -4,7 +4,8 @@ module.exports = {
   ...jestConfig,
   moduleNameMapper: {
     ...jestConfig.moduleNameMapper,
-    "^lightning/navigation$": "<rootDir>/jest-mocks/lightning/navigation"
+    "^lightning/navigation$": "<rootDir>/jest-mocks/lightning/navigation",
+    "^lightning/modal$": "<rootDir>/jest-mocks/lightning/modal"
   },
   modulePathIgnorePatterns: ["<rootDir>/.localdevserver"]
 };

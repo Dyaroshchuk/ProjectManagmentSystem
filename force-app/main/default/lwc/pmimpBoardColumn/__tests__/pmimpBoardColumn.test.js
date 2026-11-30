@@ -194,4 +194,14 @@ describe("c-pmimp-board-column", () => {
     expect(card.readOnly).toBe(true);
     expect(card.statuses).toEqual([{ statusKey: "DONE", label: "Done" }]);
   });
+
+  it("passes a card's open request up to the board", () => {
+    const element = render(COLUMN);
+    const handler = jest.fn();
+    element.addEventListener("cardopen", handler);
+    element.shadowRoot
+      .querySelector("c-pmimp-card")
+      .dispatchEvent(new CustomEvent("cardopen", { detail: { itemId: "a1" } }));
+    expect(handler.mock.calls[0][0].detail).toEqual({ itemId: "a1" });
+  });
 });

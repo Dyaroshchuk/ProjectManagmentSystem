@@ -5,6 +5,7 @@ import getBoard from "@salesforce/apex/BoardController.getBoard";
 import loadMore from "@salesforce/apex/BoardController.loadMore";
 import moveItem from "@salesforce/apex/WorkItemController.moveItem";
 import LightningConfirm from "lightning/confirm";
+import PmimpItemModal from "c/pmimpItemModal";
 import { labels } from "c/pmimpLabels";
 import { reduceError } from "c/pmimpErrors";
 import { planMove, replaceItem, replaceColumnItems } from "c/pmimpBoardMoves";
@@ -59,8 +60,34 @@ export default class PmimpBoard extends LightningElement {
     }
   }
 
+  get canCreate() {
+    return this.showBoard && !this.readOnly;
+  }
+
   get statuses() {
     return this.columns.map(({ statusKey, label }) => ({ statusKey, label }));
+  }
+
+  handleNewItem() {
+    this.openItem(null);
+  }
+
+  handleCardOpen(event) {
+    this.openItem(event.detail.itemId);
+  }
+
+  // Opens the item modal; a save or archive reloads the board.
+  async openItem(itemId) {
+    const result = await PmimpItemModal.open({
+      size: "small",
+      projectId: this.recordId,
+      itemId,
+      statuses: this.statuses,
+      readOnly: this.readOnly
+    });
+    if (result?.saved || result?.archived) {
+      await this.refresh();
+    }
   }
 
   handleFilterChange(event) {

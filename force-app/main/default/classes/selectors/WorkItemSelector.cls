@@ -76,6 +76,18 @@ public with sharing class WorkItemSelector extends SelectorBase {
   }
 
   /**
+   * @description Active (not archived) subtasks of a parent, in board order.
+   * @param parentId parent item
+   * @return subtasks
+   */
+  public List<Work_Item__c> selectActiveSubtasks(Id parentId) {
+    return (List<Work_Item__c>) query(
+      'Parent__c = :parentId AND Is_Archived__c = FALSE',
+      new Map<String, Object>{ 'parentId' => parentId }
+    );
+  }
+
+  /**
    * @description Items in board order.
    * @param criteria project, status, filters and cursor
    * @param rowLimit maximum rows

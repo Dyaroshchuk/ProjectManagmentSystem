@@ -1,6 +1,14 @@
 <template>
   <lightning-card title={labels.boardTitle} icon-name="standard:work_queue">
-    <div slot="actions">
+    <div slot="actions" class="slds-grid slds-grid_vertical-align-end">
+      <template lwc:if={canCreate}>
+        <lightning-button
+          class="new-item slds-m-right_small"
+          icon-name="utility:add"
+          label={labels.modalNewTitle}
+          onclick={handleNewItem}
+        ></lightning-button>
+      </template>
       <c-pmimp-board-filters
         assignees={assignees}
         onfilterchange={handleFilterChange}
@@ -46,6 +54,7 @@
               statuses={statuses}
               onloadmore={handleLoadMore}
               oncardmove={handleCardMove}
+              oncardopen={handleCardOpen}
             ></c-pmimp-board-column>
           </template>
         </div>

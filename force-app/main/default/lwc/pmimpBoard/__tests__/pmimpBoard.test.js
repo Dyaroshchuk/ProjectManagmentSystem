@@ -4,6 +4,14 @@ import getBoard from "@salesforce/apex/BoardController.getBoard";
 import loadMore from "@salesforce/apex/BoardController.loadMore";
 import moveItem from "@salesforce/apex/WorkItemController.moveItem";
 import LightningConfirm from "lightning/confirm";
+import PmimpItemModal from "c/pmimpItemModal";
+import { refreshApex } from "@salesforce/apex";
+
+jest.mock(
+  "@salesforce/apex",
+  () => ({ refreshApex: jest.fn(() => Promise.resolve()) }),
+  { virtual: true }
+);
 
 jest.mock(
   "@salesforce/apex/BoardController.getBoard",
@@ -423,5 +431,49 @@ describe("c-pmimp-board", () => {
       { statusKey: "TODO", label: "To Do" },
       { statusKey: "DONE", label: "Done" }
     ]);
+  });
+
+  // ---- item modal (task 3.6) -------------------------------------------------------
+
+  it("opens the item modal for a new item and reloads after a save", async () => {
+    const open = jest
+      .spyOn(PmimpItemModal, "open")
+      .mockResolvedValue({ saved: { id: "new" } });
+    const element = await renderBoard();
+    element.shadowRoot.querySelector(".new-item").click();
+    await flush();
+    expect(open).toHaveBeenCalledWith({
+      size: "small",
+      projectId: BOARD.projectId,
+      itemId: null,
+      statuses: [
+        { statusKey: "TODO", label: "To Do" },
+        { statusKey: "DONE", label: "Done" }
+      ],
+      readOnly: false
+    });
+    expect(refreshApex).toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it("opens the item modal for a card and keeps the board when cancelled", async () => {
+    const open = jest
+      .spyOn(PmimpItemModal, "open")
+      .mockResolvedValue(undefined);
+    const element = await renderBoard();
+    element.shadowRoot
+      .querySelector("c-pmimp-board-column")
+      .dispatchEvent(new CustomEvent("cardopen", { detail: { itemId: "i1" } }));
+    await flush();
+    expect(open.mock.calls[0][0].itemId).toBe("i1");
+    expect(refreshApex).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it("has no New item button on a read-only board", async () => {
+    const element = render();
+    getBoard.emit({ ...BOARD, readOnly: true });
+    await flush();
+    expect(element.shadowRoot.querySelector(".new-item")).toBeNull();
   });
 });

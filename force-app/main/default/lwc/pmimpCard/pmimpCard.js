@@ -5,7 +5,8 @@ import { labels, format } from "c/pmimpLabels";
 /**
  * One card on the board: key, title, priority, assignee, due date, and for a subtask the
  * Subtask badge with its parent's key and title. Clicking the key opens the item; the
- * card can be dragged to another place unless the board is read-only. The "Move to..."
+ * card can be dragged to another place unless the board is read-only; clicking the title
+ * fires `cardopen` { itemId } (the board opens the item modal). The "Move to..."
  * menu does the same from the keyboard: it fires `cardaction` with { itemId, action }
  * where action is "up", "down" or "status", plus statusKey for "status".
  */
@@ -63,6 +64,12 @@ export default class PmimpCard extends NavigationMixin(LightningElement) {
         })
       );
     return items;
+  }
+
+  handleEdit() {
+    this.dispatchEvent(
+      new CustomEvent("cardopen", { detail: { itemId: this.item.id } })
+    );
   }
 
   handleMenuSelect(event) {

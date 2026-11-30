@@ -23,6 +23,24 @@ import moveTo from "@salesforce/label/c.PMIMP_Card_Move_To";
 import filterAssignee from "@salesforce/label/c.PMIMP_Filter_Assignee";
 import filterAllAssignees from "@salesforce/label/c.PMIMP_Filter_All_Assignees";
 import filterMine from "@salesforce/label/c.PMIMP_Filter_Mine";
+import modalNewTitle from "@salesforce/label/c.PMIMP_Modal_New_Title";
+import modalEditTitle from "@salesforce/label/c.PMIMP_Modal_Edit_Title";
+import fieldTitle from "@salesforce/label/c.PMIMP_Field_Title";
+import fieldDescription from "@salesforce/label/c.PMIMP_Field_Description";
+import fieldStatus from "@salesforce/label/c.PMIMP_Field_Status";
+import fieldPriority from "@salesforce/label/c.PMIMP_Field_Priority";
+import fieldAssignee from "@salesforce/label/c.PMIMP_Field_Assignee";
+import fieldDue from "@salesforce/label/c.PMIMP_Field_Due";
+import fieldNone from "@salesforce/label/c.PMIMP_Field_None";
+import modalSave from "@salesforce/label/c.PMIMP_Modal_Save";
+import modalCancel from "@salesforce/label/c.PMIMP_Modal_Cancel";
+import modalArchive from "@salesforce/label/c.PMIMP_Modal_Archive";
+import modalSubtasks from "@salesforce/label/c.PMIMP_Modal_Subtasks";
+import modalAddSubtask from "@salesforce/label/c.PMIMP_Modal_Add_Subtask";
+import modalNewSubtask from "@salesforce/label/c.PMIMP_Modal_New_Subtask";
+import modalArchiveTitle from "@salesforce/label/c.PMIMP_Modal_Archive_Title";
+import modalArchiveConfirm from "@salesforce/label/c.PMIMP_Modal_Archive_Confirm";
+import modalArchiveConfirmSubtasks from "@salesforce/label/c.PMIMP_Modal_Archive_Confirm_Subtasks";
 
 export const labels = {
   boardTitle,
@@ -46,7 +64,25 @@ export const labels = {
   moveTo,
   filterAssignee,
   filterAllAssignees,
-  filterMine
+  filterMine,
+  modalNewTitle,
+  modalEditTitle,
+  fieldTitle,
+  fieldDescription,
+  fieldStatus,
+  fieldPriority,
+  fieldAssignee,
+  fieldDue,
+  fieldNone,
+  modalSave,
+  modalCancel,
+  modalArchive,
+  modalSubtasks,
+  modalAddSubtask,
+  modalNewSubtask,
+  modalArchiveTitle,
+  modalArchiveConfirm,
+  modalArchiveConfirmSubtasks
 };
 
 /**

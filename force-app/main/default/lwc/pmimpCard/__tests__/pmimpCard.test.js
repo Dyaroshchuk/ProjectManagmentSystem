@@ -153,4 +153,12 @@ describe("c-pmimp-card", () => {
       renderWithMenu(true).shadowRoot.querySelector("lightning-button-menu")
     ).toBeNull();
   });
+
+  it("asks to open the item when the title is clicked", () => {
+    const element = render(ITEM);
+    const handler = jest.fn();
+    element.addEventListener("cardopen", handler);
+    element.shadowRoot.querySelector("button.title").click();
+    expect(handler.mock.calls[0][0].detail).toEqual({ itemId: ITEM.id });
+  });
 });

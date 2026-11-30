@@ -1,0 +1,144 @@
+<template>
+  <lightning-modal-header label={heading}></lightning-modal-header>
+  <lightning-modal-body>
+    <div class="slds-is-relative">
+      <template lwc:if={isBusy}>
+        <lightning-spinner
+          alternative-text={labels.loading}
+          size="small"
+        ></lightning-spinner>
+      </template>
+      <template lwc:if={errorMessage}>
+        <div
+          class="error slds-text-color_error slds-m-bottom_small"
+          role="alert"
+        >
+          {errorMessage}
+        </div>
+      </template>
+
+      <lightning-input
+        data-field="title"
+        label={labels.fieldTitle}
+        value={fields.title}
+        required
+        max-length="255"
+        disabled={isReadOnly}
+        onchange={handleFieldChange}
+      ></lightning-input>
+      <lightning-textarea
+        data-field="description"
+        label={labels.fieldDescription}
+        value={fields.description}
+        disabled={isReadOnly}
+        onchange={handleFieldChange}
+      ></lightning-textarea>
+      <div class="slds-grid slds-gutters_small slds-wrap">
+        <lightning-combobox
+          class="slds-col slds-size_1-of-2"
+          data-field="statusKey"
+          label={labels.fieldStatus}
+          options={statusOptions}
+          value={fields.statusKey}
+          disabled={isReadOnly}
+          onchange={handleFieldChange}
+        ></lightning-combobox>
+        <lightning-combobox
+          class="slds-col slds-size_1-of-2"
+          data-field="priority"
+          label={labels.fieldPriority}
+          options={priorityOptions}
+          value={fields.priority}
+          disabled={isReadOnly}
+          onchange={handleFieldChange}
+        ></lightning-combobox>
+        <lightning-combobox
+          class="slds-col slds-size_1-of-2"
+          data-field="assigneeId"
+          label={labels.fieldAssignee}
+          options={assigneeOptions}
+          value={fields.assigneeId}
+          disabled={isReadOnly}
+          onchange={handleFieldChange}
+        ></lightning-combobox>
+        <lightning-input
+          class="slds-col slds-size_1-of-2"
+          data-field="dueAt"
+          type="datetime"
+          label={labels.fieldDue}
+          value={fields.dueAt}
+          disabled={isReadOnly}
+          onchange={handleFieldChange}
+        ></lightning-input>
+      </div>
+
+      <template lwc:if={isEdit}>
+        <section class="subtasks slds-m-top_medium">
+          <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+            {labels.modalSubtasks}
+          </h3>
+          <template lwc:if={hasSubtasks}>
+            <ul class="slds-has-dividers_bottom-space">
+              <template for:each={subtasks} for:item="subtask">
+                <li key={subtask.id} class="subtask slds-item">
+                  <span class="slds-text-title slds-m-right_x-small"
+                    >{subtask.key}</span
+                  >
+                  {subtask.title}
+                </li>
+              </template>
+            </ul>
+          </template>
+          <template lwc:if={canEdit}>
+            <div
+              class="slds-grid slds-grid_vertical-align-end slds-gutters_x-small slds-m-top_x-small"
+            >
+              <lightning-input
+                class="new-subtask slds-col"
+                label={labels.modalNewSubtask}
+                value={newSubtaskTitle}
+                max-length="255"
+                onchange={handleSubtaskTitleChange}
+              ></lightning-input>
+              <lightning-button
+                class="add-subtask slds-col slds-grow-none"
+                label={labels.modalAddSubtask}
+                onclick={handleAddSubtask}
+              ></lightning-button>
+            </div>
+          </template>
+        </section>
+      </template>
+    </div>
+  </lightning-modal-body>
+  <lightning-modal-footer>
+    <div class="slds-grid slds-grid_align-spread">
+      <div>
+        <template lwc:if={isEdit}>
+          <template lwc:if={canEdit}>
+            <lightning-button
+              class="archive"
+              variant="destructive-text"
+              label={labels.modalArchive}
+              onclick={handleArchive}
+            ></lightning-button>
+          </template>
+        </template>
+      </div>
+      <div>
+        <lightning-button
+          class="cancel slds-m-right_x-small"
+          label={labels.modalCancel}
+          onclick={handleCancel}
+        ></lightning-button>
+        <lightning-button
+          class="save"
+          variant="brand"
+          label={labels.modalSave}
+          disabled={isReadOnly}
+          onclick={handleSave}
+        ></lightning-button>
+      </div>
+    </div>
+  </lightning-modal-footer>
+</template>

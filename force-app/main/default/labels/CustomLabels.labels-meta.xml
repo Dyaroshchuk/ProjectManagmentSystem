@@ -640,4 +640,157 @@
         <shortDescription>My items toggle</shortDescription>
         <value>My items</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Title_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Work item title required</shortDescription>
+        <value>Give the item a title.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_New_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Item modal title (new)</shortDescription>
+        <value>New item</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Edit_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Item modal title (edit)</shortDescription>
+        <value>Edit {0}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Title field</shortDescription>
+        <value>Title</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Description</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Description field</shortDescription>
+        <value>Description</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Status</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status field</shortDescription>
+        <value>Status</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Priority</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Priority field</shortDescription>
+        <value>Priority</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Assignee</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Assignee field</shortDescription>
+        <value>Assignee</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_Due</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Due date field</shortDescription>
+        <value>Due</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Field_None</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty choice</shortDescription>
+        <value>None</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Save</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Save button</shortDescription>
+        <value>Save</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Cancel</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Cancel button</shortDescription>
+        <value>Cancel</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Archive</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archive button</shortDescription>
+        <value>Archive</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Subtasks</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Subtasks section</shortDescription>
+        <value>Subtasks</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Add_Subtask</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Add subtask button</shortDescription>
+        <value>Add subtask</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_New_Subtask</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>New subtask input label</shortDescription>
+        <value>New subtask title</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Archive_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archive dialog title</shortDescription>
+        <value>Archive item</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Archive_Confirm</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archive dialog text</shortDescription>
+        <value>Archive {0}? It will be hidden from the board.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Modal_Archive_Confirm_Subtasks</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archive dialog text with subtasks</shortDescription>
+        <value
+    >Archive {0} and its {1} open subtasks? They will be hidden from the board.</value>
+    </labels>
 </CustomLabels>

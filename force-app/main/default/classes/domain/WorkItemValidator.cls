@@ -2,7 +2,7 @@
  * @description Rules every work item save must satisfy, whatever the channel (rule 1).
  * Errors are {@code [CODE] message} on the field ({@link ErrorCodes}):
  * - READ_ONLY_CONTAINER: the project or workspace is archived;
- * - VALIDATION: project required; Project/Workspace/key immutable; status in the workflow;
+ * - VALIDATION: project and title required; Project/Workspace/key immutable; status in the workflow;
  *   archived items read-only; assignee an active member;
  * - INVALID_TRANSITION: the workflow doesn't allow the status change;
  * - INVALID_PARENT: parent missing, in another project, or a subtask; an item with
@@ -72,6 +72,16 @@ public with sharing class WorkItemValidator {
         )
       );
       return;
+    }
+    if (String.isBlank(item.Title__c)) {
+      fail(
+        item,
+        Work_Item__c.Title__c,
+        ErrorCodes.format(
+          ErrorCodes.VALIDATION,
+          Label.PMIMP_Error_WorkItem_Title_Required
+        )
+      );
     }
     if (old != null && !checkImmutable(item, old)) {
       return;

@@ -31,6 +31,25 @@ public with sharing class WorkspaceMemberSelector extends SelectorBase {
     };
   }
 
+  protected override List<String> getRelationshipFields() {
+    return new List<String>{ 'User__r.Name' };
+  }
+
+  /**
+   * @description Active members (and active users) of a workspace.
+   * @param workspaceId workspace
+   * @return active memberships with User__r.Name
+   */
+  public List<Workspace_Member__c> selectActiveByWorkspace(Id workspaceId) {
+    return (List<Workspace_Member__c>) query(
+      'Workspace__c = :workspaceId AND Status__c = :active AND User__r.IsActive = TRUE',
+      new Map<String, Object>{
+        'workspaceId' => workspaceId,
+        'active' => WorkspaceMemberTriggerHandler.STATUS_ACTIVE
+      }
+    );
+  }
+
   /**
    * @description Members by ID.
    * @param memberIds member IDs

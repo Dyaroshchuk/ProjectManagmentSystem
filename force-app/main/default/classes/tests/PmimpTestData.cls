@@ -221,4 +221,43 @@ public class PmimpTestData {
     }
     return items;
   }
+
+  /**
+   * @description A workspace team with one project: users <prefix>Owner (creator),
+   * <prefix>Member, <prefix>Viewer and <prefix>Outsider (not a member), every membership
+   * synced to the groups, and a project with the default workflow.
+   * @param userPrefix last-name prefix of the users, e.g. 'Mov'
+   * @param keyPrefix project key prefix, e.g. 'MOV' (also the workspace name)
+   * @return the project
+   */
+  public static Project__c createTeamProject(
+    String userPrefix,
+    String keyPrefix
+  ) {
+    User owner = createUser(userPrefix + 'Owner', CREATOR);
+    User member = createUser(userPrefix + 'Member', USER);
+    User viewer = createUser(userPrefix + 'Viewer', USER);
+    createUser(userPrefix + 'Outsider', USER);
+    Workspace__c ws = createWorkspace(owner, keyPrefix);
+    System.runAs(owner) {
+      MembershipService.instance.addMembers(
+        new List<MembershipService.NewMember>{
+          new MembershipService.NewMember(ws.Id, member.Id, 'Member'),
+          new MembershipService.NewMember(ws.Id, viewer.Id, 'Viewer')
+        }
+      );
+    }
+    syncMemberGroups(
+      new Map<Id, Workspace_Member__c>(
+          [
+            SELECT Id
+            FROM Workspace_Member__c
+            WHERE Workspace__c = :ws.Id
+            WITH SYSTEM_MODE
+          ]
+        )
+        .keySet()
+    );
+    return createProject(owner, ws.Id, keyPrefix);
+  }
 }
