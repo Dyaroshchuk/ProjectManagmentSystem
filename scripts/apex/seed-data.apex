@@ -100,8 +100,31 @@ if (!memberRequests.isEmpty()) {
 }
 System.debug(LoggingLevel.ERROR, 'PMIMP seed data: members added ' + memberRequests.size());
 
-// ---- Projects and workflows (task 2.x) --------------------------------------
-// TODO
+// ---- Projects and workflows (task 2.4) --------------------------------------
+// Project DEMO with the Software workflow, through ProjectService: the Project trigger
+// checks the prefix and copies the template into the project's Workflow__c.
+String demoPrefixKey = ProjectTriggerHandler.prefixUniqueKey(demoWorkspace.Id, 'DEMO');
+List<Project__c> demoProjects = [
+    SELECT Id
+    FROM Project__c
+    WHERE Prefix_Unique_Key__c = :demoPrefixKey
+    WITH USER_MODE
+    LIMIT 1
+];
+if (demoProjects.isEmpty()) {
+    ProjectService.NewProject demoProject = new ProjectService.NewProject();
+    demoProject.workspaceId = demoWorkspace.Id;
+    demoProject.name = 'Demo project';
+    demoProject.keyPrefix = 'DEMO';
+    demoProject.description = 'Sample project on the Software workflow.';
+    demoProject.templateKey = 'Software';
+    Project__c created = ProjectService.instance.createProjects(
+        new List<ProjectService.NewProject>{ demoProject }
+    )[0];
+    System.debug(LoggingLevel.ERROR, 'PMIMP seed data: created project DEMO ' + created.Id);
+} else {
+    System.debug(LoggingLevel.ERROR, 'PMIMP seed data: project DEMO exists ' + demoProjects[0].Id);
+}
 
 // ---- Work items (task 2.x / 3.x) --------------------------------------------
 // TODO

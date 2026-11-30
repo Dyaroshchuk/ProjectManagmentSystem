@@ -20,7 +20,7 @@ private class WorkflowServiceTest {
       );
     }
     PmimpTestData.syncMemberGroups(new Set<Id>{ added[0].Id });
-    Project__c project = PmimpTestData.createProject(owner, ws.Id, 'P');
+    Project__c project = PmimpTestData.createProject(owner, ws.Id, 'WF');
     PmimpTestData.createItems(
       owner,
       project,
@@ -46,16 +46,16 @@ private class WorkflowServiceTest {
     String prefix,
     String templateKey
   ) {
-    Project__c project = new Project__c(
-      Name = 'Project ' + prefix,
-      Workspace__c = project('P').Workspace__c,
-      Key_Prefix__c = prefix
-    );
+    ProjectService.NewProject request = new ProjectService.NewProject();
+    request.workspaceId = project('WF').Workspace__c;
+    request.name = 'Project ' + prefix;
+    request.keyPrefix = prefix;
+    request.templateKey = templateKey;
+    Project__c project;
     System.runAs(user('WfsOwner')) {
-      insert project;
-      WorkflowService.instance.createWorkflows(
-        new Map<Id, String>{ project.Id => templateKey }
-      );
+      project = ProjectService.instance.createProjects(
+        new List<ProjectService.NewProject>{ request }
+      )[0];
     }
     return project;
   }
@@ -63,7 +63,7 @@ private class WorkflowServiceTest {
   private static WorkflowDto load() {
     WorkflowDto dto;
     System.runAs(user('WfsOwner')) {
-      dto = WorkflowService.instance.getWorkflow(project('P').Id);
+      dto = WorkflowService.instance.getWorkflow(project('WF').Id);
     }
     return dto;
   }
@@ -73,7 +73,7 @@ private class WorkflowServiceTest {
     String templateKey
   ) {
     WorkflowService.SaveRequest request = new WorkflowService.SaveRequest();
-    request.projectId = project('P').Id;
+    request.projectId = project('WF').Id;
     request.version = 1;
     request.definition = definition;
     request.templateKey = templateKey;
@@ -110,7 +110,7 @@ private class WorkflowServiceTest {
     for (Work_Item__c item : [
       SELECT Status_Key__c, Status_Category__c
       FROM Work_Item__c
-      WHERE Project__r.Key_Prefix__c = 'P'
+      WHERE Project__r.Key_Prefix__c = 'WF'
       WITH SYSTEM_MODE
       ORDER BY Name
     ]) {
@@ -152,10 +152,10 @@ private class WorkflowServiceTest {
   @IsTest
   static void anUnknownTemplateIsRejected() {
     try {
-      projectWithTemplate('X', 'Kanban');
+      projectWithTemplate('XX', 'Kanban');
       Assert.fail('unknown template');
-    } catch (ValidationException e) {
-      Assert.areEqual('templateKey', e.getField());
+    } catch (PmimpException e) {
+      Assert.areEqual(ErrorCodes.VALIDATION, e.getCode());
       Assert.isTrue(e.getMessage().contains('Kanban'), e.getMessage());
     }
   }
@@ -163,7 +163,7 @@ private class WorkflowServiceTest {
   @IsTest
   static void membersCanReadOutsidersCannot() {
     // Looked up first: SYSTEM_MODE skips permissions, not sharing.
-    Id projectId = project('P').Id;
+    Id projectId = project('WF').Id;
     System.runAs(user('WfsMember')) {
       Assert.areEqual(
         'Simple',
@@ -351,7 +351,7 @@ private class WorkflowServiceTest {
     ];
     delete item; // system context; users can't delete items
     StatusRemapBatch job = new StatusRemapBatch(
-      project('P').Id,
+      project('WF').Id,
       new Map<String, String>{ 'DONE' => 'PUBLISHED' },
       new Set<String>{ 'DONE' }
     );

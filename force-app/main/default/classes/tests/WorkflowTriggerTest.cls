@@ -14,6 +14,8 @@ private class WorkflowTriggerTest {
   static void setup() {
     User owner = PmimpTestData.createUser('WfOwner', PmimpTestData.CREATOR);
     Workspace__c ws = PmimpTestData.createWorkspace(owner, 'Workflow WS');
+    // Without the Project trigger, so the project has no workflow yet.
+    BypassService.bypass('ProjectTriggerHandler');
     System.runAs(owner) {
       insert new Project__c(
         Name = 'Bare',

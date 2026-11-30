@@ -16,6 +16,10 @@ public with sharing class WorkflowService {
   @TestVisible
   private static Integer syncRemapLimit = 1000;
 
+  // Templates ProjectService chose for projects it is about to insert, by
+  // Prefix_Unique_Key__c (known before the insert, unlike the ID).
+  private static final Map<String, String> REQUESTED_TEMPLATES = new Map<String, String>();
+
   /** @description Service instance; tests may replace it with a stub. */
   @TestVisible
   public static WorkflowService instance {
@@ -43,8 +47,44 @@ public with sharing class WorkflowService {
   }
 
   /**
+   * @description Records the templates of projects about to be inserted; the Project
+   * trigger picks them up. Call {@link #clearTemplateRequests()} after the insert.
+   * @param templateKeyByPrefixKey template per Prefix_Unique_Key__c
+   */
+  public void requestTemplates(Map<String, String> templateKeyByPrefixKey) {
+    REQUESTED_TEMPLATES.putAll(templateKeyByPrefixKey);
+  }
+
+  /**
+   * @description Forgets requested templates that weren't used.
+   */
+  public void clearTemplateRequests() {
+    REQUESTED_TEMPLATES.clear();
+  }
+
+  /**
+   * @description Workflows of just-inserted projects, from the requested template or the
+   * default one. Called by the Project trigger.
+   * @param projects new projects with Prefix_Unique_Key__c
+   * @return the new workflows
+   * @throws ValidationException for an unknown template
+   */
+  public List<Workflow__c> createWorkflowsForNewProjects(
+    List<Project__c> projects
+  ) {
+    Map<Id, String> templateKeyByProjectId = new Map<Id, String>();
+    for (Project__c project : projects) {
+      templateKeyByProjectId.put(
+        project.Id,
+        REQUESTED_TEMPLATES.remove(project.Prefix_Unique_Key__c)
+      );
+    }
+    return createWorkflows(templateKeyByProjectId);
+  }
+
+  /**
    * @description Creates the workflow of new projects by copying a template (the default
-   * template when the key is blank). Called by the Project trigger (task 2.4).
+   * template when the key is blank).
    * @param templateKeyByProjectId template DeveloperName per project, may be blank
    * @return the new workflows
    * @throws ValidationException for an unknown template
@@ -52,11 +92,9 @@ public with sharing class WorkflowService {
   public List<Workflow__c> createWorkflows(
     Map<Id, String> templateKeyByProjectId
   ) {
-    Map<String, Workflow_Template__mdt> templates = templatesByKey();
     List<Workflow__c> workflows = new List<Workflow__c>();
     for (Id projectId : templateKeyByProjectId.keySet()) {
-      Workflow_Template__mdt template = template(
-        templates,
+      Workflow_Template__mdt template = WorkflowTemplateSelector.instance.require(
         templateKeyByProjectId.get(projectId)
       );
       workflows.add(
@@ -123,7 +161,8 @@ public with sharing class WorkflowService {
     WorkflowDefinition next = request.definition;
     if (next == null) {
       next = WorkflowDefinition.parse(
-        template(templatesByKey(), request.templateKey).Definition__c
+        WorkflowTemplateSelector.instance.require(request.templateKey)
+          .Definition__c
       );
     }
     next.requireValid();
@@ -220,42 +259,6 @@ public with sharing class WorkflowService {
     ];
     Database.update(job.remap(items), System.AccessLevel.USER_MODE);
     return false;
-  }
-
-  // All templates by DeveloperName. SOQL, not getAll(): that truncates Definition__c to
-  // 255 characters (decision 2.1). There are only a few templates.
-  private static Map<String, Workflow_Template__mdt> templatesByKey() {
-    Map<String, Workflow_Template__mdt> templates = new Map<String, Workflow_Template__mdt>();
-    for (Workflow_Template__mdt template : [
-      SELECT DeveloperName, Definition__c, Is_Default__c
-      FROM Workflow_Template__mdt
-      WITH USER_MODE
-      LIMIT 200
-    ]) {
-      templates.put(template.DeveloperName, template);
-      if (template.Is_Default__c) {
-        templates.put('', template);
-      }
-    }
-    return templates;
-  }
-
-  private static Workflow_Template__mdt template(
-    Map<String, Workflow_Template__mdt> templates,
-    String templateKey
-  ) {
-    String key = String.isBlank(templateKey) ? '' : templateKey;
-    Workflow_Template__mdt template = templates.get(key);
-    if (template == null) {
-      throw (ValidationException) new ValidationException(
-          String.format(
-            Label.PMIMP_Error_Workflow_Unknown_Template,
-            new List<Object>{ templateKey }
-          )
-        )
-        .withField('templateKey');
-    }
-    return template;
   }
 
   private static NotFoundException notFound(Id projectId) {

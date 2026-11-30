@@ -257,4 +257,31 @@
         <value
     >Status {0} is mapped to {1}, which is not in the new workflow.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Prefix_Invalid</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Invalid key prefix</shortDescription>
+        <value
+    >Key prefix &quot;{0}&quot; must be 2 to 10 capital letters or digits, starting with a letter (for example PRJ).</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Prefix_Taken</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Key prefix already used</shortDescription>
+        <value
+    >Key prefix {0} is already used by another project in this workspace.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Prefix_Immutable</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Key prefix can't change</shortDescription>
+        <value
+    >The key prefix can't be changed after the project is created, because work item keys use it.</value>
+    </labels>
 </CustomLabels>

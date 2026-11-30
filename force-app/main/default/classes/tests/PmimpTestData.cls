@@ -170,8 +170,8 @@ public class PmimpTestData {
   }
 
   /**
-   * @description Project in a workspace with the default workflow. Until the
-   * Project trigger creates the workflow (task 2.4), this calls WorkflowService itself.
+   * @description Project in a workspace; the Project trigger gives it the default
+   * (Simple) workflow.
    * @param owner user who creates it (Owner or Admin of the workspace)
    * @param workspaceId workspace
    * @param prefix key prefix, also used in the name
@@ -189,9 +189,6 @@ public class PmimpTestData {
     );
     System.runAs(owner) {
       insert project;
-      WorkflowService.instance.createWorkflows(
-        new Map<Id, String>{ project.Id => null }
-      );
     }
     return project;
   }
