@@ -11,11 +11,32 @@
       <a href="#" class="key slds-text-title" onclick={handleOpen}
         >{item.key}</a
       >
-      <template lwc:if={item.priority}>
-        <span class={priorityClass}>
-          <lightning-badge label={item.priority}></lightning-badge>
-        </span>
-      </template>
+      <span class="slds-grid slds-grid_vertical-align-center">
+        <template lwc:if={item.priority}>
+          <span class={priorityClass}>
+            <lightning-badge label={item.priority}></lightning-badge>
+          </span>
+        </template>
+        <template lwc:if={showMenu}>
+          <lightning-button-menu
+            class="move-menu"
+            icon-name="utility:down"
+            icon-size="x-small"
+            menu-alignment="right"
+            alternative-text={labels.moveMenu}
+            title={labels.moveMenu}
+            onselect={handleMenuSelect}
+          >
+            <template for:each={menuItems} for:item="option">
+              <lightning-menu-item
+                key={option.value}
+                value={option.value}
+                label={option.label}
+              ></lightning-menu-item>
+            </template>
+          </lightning-button-menu>
+        </template>
+      </span>
     </header>
     <p class="title slds-m-vertical_xx-small">{item.title}</p>
     <template lwc:if={item.isSubtask}>

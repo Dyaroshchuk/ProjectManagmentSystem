@@ -159,6 +159,7 @@ describe("c-pmimp-board", () => {
       request: {
         projectId: BOARD.projectId,
         statusKey: "TODO",
+        filters: null,
         cursor: "c1",
         pageSize: 50
       }
@@ -348,5 +349,79 @@ describe("c-pmimp-board", () => {
     const element = await renderBoard();
     await drop(element, "i1", "TODO", 0);
     expect(moveItem).not.toHaveBeenCalled();
+  });
+
+  // ---- filters and "Move to..." (task 3.5) ----------------------------------------------
+
+  it("offers the assignees of the unfiltered board", async () => {
+    const element = render();
+    getBoard.emit({
+      ...BOARD,
+      columns: [
+        {
+          ...BOARD.columns[0],
+          items: [
+            { id: "i1", assigneeId: "u2", assigneeName: "Zoe" },
+            { id: "i2", assigneeId: "u1", assigneeName: "Ada" },
+            { id: "i3", assigneeId: "u2", assigneeName: "Zoe" },
+            { id: "i4" }
+          ]
+        }
+      ]
+    });
+    await flush();
+    expect(
+      element.shadowRoot.querySelector("c-pmimp-board-filters").assignees
+    ).toEqual([
+      { value: "u1", label: "Ada" },
+      { value: "u2", label: "Zoe" }
+    ]);
+  });
+
+  it("reloads the board with the chosen filters and uses them for paging", async () => {
+    const element = await renderBoard();
+    const filters = element.shadowRoot.querySelector("c-pmimp-board-filters");
+    filters.dispatchEvent(
+      new CustomEvent("filterchange", {
+        detail: { assigneeId: "u1", mineOnly: false }
+      })
+    );
+    await flush();
+    expect(getBoard.getLastConfig().filters).toEqual({
+      assigneeId: "u1",
+      mineOnly: false
+    });
+
+    getBoard.emit(BOARD);
+    await flush();
+    loadMore.mockResolvedValue({ items: [], hasMore: false, nextCursor: null });
+    element.shadowRoot.querySelector("c-pmimp-board-column").dispatchEvent(
+      new CustomEvent("loadmore", {
+        detail: { statusKey: "TODO", cursor: "c1" }
+      })
+    );
+    await flush();
+    expect(loadMore.mock.calls[0][0].request.filters).toEqual({
+      assigneeId: "u1",
+      mineOnly: false
+    });
+
+    filters.dispatchEvent(
+      new CustomEvent("filterchange", {
+        detail: { assigneeId: null, mineOnly: false }
+      })
+    );
+    await flush();
+    expect(getBoard.getLastConfig().filters).toBeNull();
+  });
+
+  it("gives every column the list of columns for the Move to menu", async () => {
+    const element = await renderBoard();
+    expect(
+      element.shadowRoot.querySelector("c-pmimp-board-column").statuses
+    ).toEqual([
+      { statusKey: "TODO", label: "To Do" },
+      { statusKey: "DONE", label: "Done" }
+    ]);
   });
 });

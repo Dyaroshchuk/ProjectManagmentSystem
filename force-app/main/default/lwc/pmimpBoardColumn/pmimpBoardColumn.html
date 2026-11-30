@@ -29,6 +29,8 @@
           key={item.id}
           item={item}
           read-only={readOnly}
+          statuses={statuses}
+          oncardaction={handleCardAction}
         ></c-pmimp-card>
       </template>
       <template lwc:if={column.hasMore}>

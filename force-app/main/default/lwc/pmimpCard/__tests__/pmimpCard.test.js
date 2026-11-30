@@ -109,4 +109,48 @@ describe("c-pmimp-card", () => {
       element.shadowRoot.querySelector("article").getAttribute("draggable")
     ).toBe("false");
   });
+
+  // ---- "Move to..." (task 3.5) ----------------------------------------------------
+
+  const STATUSES = [
+    { statusKey: "TODO", label: "To Do" },
+    { statusKey: "DONE", label: "Done" }
+  ];
+
+  function renderWithMenu(readOnly = false) {
+    const element = createElement("c-pmimp-card", { is: PmimpCard });
+    element.item = { ...ITEM, statusKey: "TODO" };
+    element.statuses = STATUSES;
+    element.readOnly = readOnly;
+    document.body.appendChild(element);
+    return element;
+  }
+
+  it("offers up, down and every other column", () => {
+    const items = [
+      ...renderWithMenu().shadowRoot.querySelectorAll("lightning-menu-item")
+    ].map((item) => item.value);
+    expect(items).toEqual(["up", "down", "status:DONE"]);
+  });
+
+  it("reports the chosen move", () => {
+    const element = renderWithMenu();
+    const handler = jest.fn();
+    element.addEventListener("cardaction", handler);
+    const menu = element.shadowRoot.querySelector("lightning-button-menu");
+    menu.dispatchEvent(
+      new CustomEvent("select", { detail: { value: "status:DONE" } })
+    );
+    menu.dispatchEvent(new CustomEvent("select", { detail: { value: "up" } }));
+    expect(handler.mock.calls.map((call) => call[0].detail)).toEqual([
+      { itemId: ITEM.id, action: "status", statusKey: "DONE" },
+      { itemId: ITEM.id, action: "up" }
+    ]);
+  });
+
+  it("has no menu on a read-only board", () => {
+    expect(
+      renderWithMenu(true).shadowRoot.querySelector("lightning-button-menu")
+    ).toBeNull();
+  });
 });

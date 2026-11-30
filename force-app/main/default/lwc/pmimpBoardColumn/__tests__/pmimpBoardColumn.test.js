@@ -144,4 +144,54 @@ describe("c-pmimp-board-column", () => {
     expect(over.defaultPrevented).toBe(false);
     expect(handler).not.toHaveBeenCalled();
   });
+
+  // ---- "Move to..." (task 3.5) ----------------------------------------------------
+
+  function cardAction(element, detail) {
+    const handler = jest.fn();
+    element.addEventListener("cardmove", handler);
+    element.shadowRoot
+      .querySelectorAll("c-pmimp-card")[0]
+      .dispatchEvent(new CustomEvent("cardaction", { detail }));
+    return handler;
+  }
+
+  it("turns Move up / down into a move inside the column", () => {
+    const element = render(COLUMN);
+    const down = cardAction(element, { itemId: "a1", action: "down" });
+    expect(down.mock.calls[0][0].detail).toEqual({
+      itemId: "a1",
+      statusKey: "IN_PROGRESS",
+      index: 2
+    });
+    const upFromTop = cardAction(element, { itemId: "a1", action: "up" });
+    expect(upFromTop).not.toHaveBeenCalled();
+  });
+
+  it("moves to the top of another column", () => {
+    const element = render(COLUMN);
+    const handler = cardAction(element, {
+      itemId: "a1",
+      action: "status",
+      statusKey: "DONE"
+    });
+    expect(handler.mock.calls[0][0].detail).toEqual({
+      itemId: "a1",
+      statusKey: "DONE",
+      index: 0
+    });
+  });
+
+  it("passes the columns and read-only state to its cards", () => {
+    const element = createElement("c-pmimp-board-column", {
+      is: PmimpBoardColumn
+    });
+    element.column = COLUMN;
+    element.readOnly = true;
+    element.statuses = [{ statusKey: "DONE", label: "Done" }];
+    document.body.appendChild(element);
+    const card = element.shadowRoot.querySelector("c-pmimp-card");
+    expect(card.readOnly).toBe(true);
+    expect(card.statuses).toEqual([{ statusKey: "DONE", label: "Done" }]);
+  });
 });

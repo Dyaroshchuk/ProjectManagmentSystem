@@ -1,5 +1,11 @@
 <template>
   <lightning-card title={labels.boardTitle} icon-name="standard:work_queue">
+    <div slot="actions">
+      <c-pmimp-board-filters
+        assignees={assignees}
+        onfilterchange={handleFilterChange}
+      ></c-pmimp-board-filters>
+    </div>
     <div class="slds-is-relative slds-p-horizontal_small">
       <template lwc:if={isLoading}>
         <lightning-spinner
@@ -37,6 +43,7 @@
               key={column.statusKey}
               column={column}
               read-only={readOnly}
+              statuses={statuses}
               onloadmore={handleLoadMore}
               oncardmove={handleCardMove}
             ></c-pmimp-board-column>

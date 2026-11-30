@@ -7,13 +7,17 @@ const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
  * One board column: header (label, count, workflow color), its cards and "Load more".
  * Fires `loadmore` with { statusKey, cursor }; the board fetches and appends the page.
  * As a drop zone it fires `cardmove` with { itemId, statusKey, index }, where index is the
- * place among the shown cards (the dragged card included) under the pointer.
+ * place among the shown cards (the dragged card included) under the pointer. A card's
+ * "Move to..." choice becomes the same `cardmove`: up / down by one, or the top of another
+ * column (always a known neighbour, even when the column has more cards to load).
  */
 export default class PmimpBoardColumn extends LightningElement {
   /** BoardColumnDto */
   @api column;
   /** True when the board is read-only */
   @api readOnly = false;
+  /** Board columns [{ statusKey, label }] for the cards' "Move to..." menu */
+  @api statuses = [];
 
   labels = labels;
   isDragOver = false;
@@ -53,6 +57,25 @@ export default class PmimpBoardColumn extends LightningElement {
           index: this.dropIndex(event.clientY)
         }
       })
+    );
+  }
+
+  handleCardAction(event) {
+    const { itemId, action, statusKey } = event.detail;
+    const from = this.column.items.findIndex((item) => item.id === itemId);
+    let target = { statusKey: this.column.statusKey, index: from };
+    if (action === "up") {
+      target.index = from - 1;
+    } else if (action === "down") {
+      target.index = from + 2; // the card itself counts in the index
+    } else if (action === "status") {
+      target = { statusKey, index: 0 };
+    }
+    if (target.index < 0) {
+      return;
+    }
+    this.dispatchEvent(
+      new CustomEvent("cardmove", { detail: { itemId, ...target } })
     );
   }
 

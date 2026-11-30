@@ -24,6 +24,10 @@ export default class PmimpBoard extends LightningElement {
 
   labels = labels;
   columns = [];
+  /** BoardFilters sent to the server; null = no filter */
+  filters = null;
+  /** Assignee choices [{ label, value }], taken from the unfiltered board */
+  assignees = [];
   readOnly = false;
   error;
   isLoading = true;
@@ -31,7 +35,7 @@ export default class PmimpBoard extends LightningElement {
 
   @wire(getBoard, {
     projectId: "$recordId",
-    filters: null,
+    filters: "$filters",
     pageSize: PAGE_SIZE
   })
   receiveBoard(result) {
@@ -43,6 +47,9 @@ export default class PmimpBoard extends LightningElement {
         items: [...column.items]
       }));
       this.readOnly = data.readOnly;
+      if (!this.filters) {
+        this.assignees = assigneesOf(this.columns);
+      }
       this.error = undefined;
       this.isLoading = false;
     } else if (error) {
@@ -50,6 +57,16 @@ export default class PmimpBoard extends LightningElement {
       this.columns = [];
       this.isLoading = false;
     }
+  }
+
+  get statuses() {
+    return this.columns.map(({ statusKey, label }) => ({ statusKey, label }));
+  }
+
+  handleFilterChange(event) {
+    const { assigneeId, mineOnly } = event.detail;
+    this.filters = assigneeId || mineOnly ? { assigneeId, mineOnly } : null;
+    this.isLoading = true;
   }
 
   get showBoard() {
@@ -140,6 +157,7 @@ export default class PmimpBoard extends LightningElement {
         request: {
           projectId: this.recordId,
           statusKey,
+          filters: this.filters,
           cursor: null,
           pageSize: Math.max(shown, PAGE_SIZE)
         }
@@ -164,6 +182,7 @@ export default class PmimpBoard extends LightningElement {
         request: {
           projectId: this.recordId,
           statusKey,
+          filters: this.filters,
           cursor,
           pageSize: PAGE_SIZE
         }
@@ -183,4 +202,17 @@ export default class PmimpBoard extends LightningElement {
       this.showError(labels.errorTitle, reduceError(error).message);
     }
   }
+}
+
+// Distinct assignees on the board, by name.
+function assigneesOf(columns) {
+  const byId = new Map();
+  columns.forEach((column) =>
+    column.items
+      .filter((item) => item.assigneeId)
+      .forEach((item) => byId.set(item.assigneeId, item.assigneeName))
+  );
+  return [...byId.entries()]
+    .map(([value, label]) => ({ value, label }))
+    .sort((a, b) => a.label.localeCompare(b.label));
 }

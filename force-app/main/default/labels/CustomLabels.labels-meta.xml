@@ -584,4 +584,60 @@
         <shortDescription>Parent reopen dialog title</shortDescription>
         <value>Reopen the parent item?</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Card_Move_Menu</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Card move menu</shortDescription>
+        <value>Move to...</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Move_Up</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Move card up</shortDescription>
+        <value>Move up</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Move_Down</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Move card down</shortDescription>
+        <value>Move down</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Card_Move_To</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Move card to a column</shortDescription>
+        <value>Move to {0}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Filter_Assignee</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Assignee filter label</shortDescription>
+        <value>Assignee</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Filter_All_Assignees</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No assignee filter</shortDescription>
+        <value>All assignees</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Filter_Mine</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>My items toggle</shortDescription>
+        <value>My items</value>
+    </labels>
 </CustomLabels>

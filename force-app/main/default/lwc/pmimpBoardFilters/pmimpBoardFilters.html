@@ -1,0 +1,23 @@
+<template>
+  <div
+    class="filters slds-grid slds-grid_vertical-align-end slds-gutters_small"
+  >
+    <lightning-combobox
+      class="assignee slds-col"
+      label={labels.filterAssignee}
+      options={assigneeOptions}
+      value={assigneeId}
+      disabled={assigneeDisabled}
+      onchange={handleAssigneeChange}
+    ></lightning-combobox>
+    <lightning-input
+      class="mine slds-col"
+      type="toggle"
+      label={labels.filterMine}
+      checked={mineOnly}
+      message-toggle-active=""
+      message-toggle-inactive=""
+      onchange={handleMineChange}
+    ></lightning-input>
+  </div>
+</template>

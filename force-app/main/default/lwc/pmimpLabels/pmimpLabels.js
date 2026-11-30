@@ -16,6 +16,13 @@ import parent from "@salesforce/label/c.PMIMP_Card_Parent";
 import unexpectedError from "@salesforce/label/c.PMIMP_Error_Unexpected";
 import moveFailed from "@salesforce/label/c.PMIMP_Board_Move_Failed";
 import reopenTitle from "@salesforce/label/c.PMIMP_Board_Reopen_Title";
+import moveMenu from "@salesforce/label/c.PMIMP_Card_Move_Menu";
+import moveUp from "@salesforce/label/c.PMIMP_Card_Move_Up";
+import moveDown from "@salesforce/label/c.PMIMP_Card_Move_Down";
+import moveTo from "@salesforce/label/c.PMIMP_Card_Move_To";
+import filterAssignee from "@salesforce/label/c.PMIMP_Filter_Assignee";
+import filterAllAssignees from "@salesforce/label/c.PMIMP_Filter_All_Assignees";
+import filterMine from "@salesforce/label/c.PMIMP_Filter_Mine";
 
 export const labels = {
   boardTitle,
@@ -32,7 +39,14 @@ export const labels = {
   parent,
   unexpectedError,
   moveFailed,
-  reopenTitle
+  reopenTitle,
+  moveMenu,
+  moveUp,
+  moveDown,
+  moveTo,
+  filterAssignee,
+  filterAllAssignees,
+  filterMine
 };
 
 /**
