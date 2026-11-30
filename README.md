@@ -103,7 +103,8 @@ Required repository secrets:
      [developer.salesforce.com/signup](https://developer.salesforce.com/signup) and use
      it only for CI.
   2. `sf org login web -a pmimp-ci-de`
-  3. `sf org display -o pmimp-ci-de --verbose --json` and copy `result.sfdxAuthUrl`.
+  3. `sf org auth show-sfdx-auth-url -o pmimp-ci-de` and copy the `force://...` URL it
+     prints (`sf org display --verbose` shows it as `[REDACTED]`).
   4. Add it as the repository secret `SF_CI_ORG_AUTH_URL`.
 - `SF_CLIENT_ID` (consumer key of the Dev Hub External Client App), `SF_JWT_KEY`
   (private key matching the app's certificate) and `SF_DEVHUB_USERNAME`: used by the

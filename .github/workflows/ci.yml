@@ -90,7 +90,15 @@ jobs:
             echo "::error::Secret SF_CI_ORG_AUTH_URL is not set (see README, CI section)."
             exit 1
           fi
-          printf '%s' "$SF_CI_ORG_AUTH_URL" | tr -d '[:space:]' > "$RUNNER_TEMP/auth.txt"
+          AUTH_URL="$(printf '%s' "$SF_CI_ORG_AUTH_URL" | tr -d '[:space:]"')"
+          case "$AUTH_URL" in
+            force://*@*) ;;
+            *)
+              echo "::error::SF_CI_ORG_AUTH_URL is not a force://...@host URL (length ${#AUTH_URL}). Get it with: sf org auth show-sfdx-auth-url -o <ci org alias>"
+              exit 1
+              ;;
+          esac
+          printf '%s' "$AUTH_URL" > "$RUNNER_TEMP/auth.txt"
           sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/auth.txt" --alias ci-org
           rm -f "$RUNNER_TEMP/auth.txt"
 
