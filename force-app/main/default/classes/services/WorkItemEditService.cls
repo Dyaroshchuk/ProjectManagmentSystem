@@ -65,29 +65,9 @@ public with sharing class WorkItemEditService {
    * CONFIRMATION_REQUIRED, READ_ONLY_CONTAINER... from the trigger
    */
   public WorkItemDto create(ItemInput input) {
-    if (input == null || (input.projectId == null && input.parentId == null)) {
-      throw (ValidationException) new ValidationException(
-          Label.PMIMP_Error_WorkItem_Project_Required
-        )
-        .withField('projectId');
-    }
-    Id projectId = input.projectId;
-    if (input.parentId != null && projectId == null) {
-      projectId = requireItem(input.parentId).Project__c;
-    }
-    requireEditor(workspaceOf(projectId));
-    Work_Item__c item = new Work_Item__c(
-      Project__c = projectId,
-      Parent__c = input.parentId
-    );
-    applyInput(item, input);
-    item = (Work_Item__c) Security.stripInaccessible(
-        AccessType.CREATABLE,
-        new List<Work_Item__c>{ item }
-      )
-      .getRecords()[0];
-    save(item, input.confirmParentReopen == true);
-    return reload(item.Id);
+    return WorkItemBulkService.instance.createItems(
+      new List<ItemInput>{ input }
+    )[0];
   }
 
   /**
@@ -114,7 +94,7 @@ public with sharing class WorkItemEditService {
         );
     }
     Work_Item__c changes = new Work_Item__c(Id = item.Id);
-    applyInput(changes, input);
+    WorkItemBulkService.applyInput(changes, input);
     changes = (Work_Item__c) Security.stripInaccessible(
         AccessType.UPDATABLE,
         new List<Work_Item__c>{ changes }
@@ -186,17 +166,6 @@ public with sharing class WorkItemEditService {
       members.add(MemberDto.fromRecord(member));
     }
     return members;
-  }
-
-  private static void applyInput(Work_Item__c item, ItemInput input) {
-    item.Title__c = input.title;
-    item.Description__c = input.description;
-    item.Priority__c = input.priority;
-    item.Assignee__c = input.assigneeId;
-    item.Due_At__c = input.dueAt;
-    if (String.isNotBlank(input.statusKey)) {
-      item.Status_Key__c = input.statusKey;
-    }
   }
 
   private static Integer activeSubtaskCount(Id itemId) {
