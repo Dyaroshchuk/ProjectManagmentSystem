@@ -140,11 +140,15 @@ private class WorkflowTriggerTest {
   @IsTest
   static void versionOnlyMovesWithTheDefinition() {
     Workflow__c workflow = insertWorkflow(SIMPLE);
-    // System context: a user can't edit Version__c at all (read-only field).
-    update new Workflow__c(
-      Id = workflow.Id,
-      Version__c = 42,
-      Template_Key__c = 'Custom'
+    // System mode: no user can edit Version__c (read-only field). Explicit, because
+    // plain DML runs in user mode on API 67.
+    Database.update(
+      new Workflow__c(
+        Id = workflow.Id,
+        Version__c = 42,
+        Template_Key__c = 'Custom'
+      ),
+      System.AccessLevel.SYSTEM_MODE
     );
     Assert.areEqual(1, reload(workflow.Id).Version__c);
   }
@@ -231,7 +235,7 @@ private class WorkflowTriggerTest {
       Project__c = project().Id,
       Definition__c = 'not json'
     );
-    insert workflow;
+    Database.insert(workflow, System.AccessLevel.SYSTEM_MODE);
     BypassService.clearBypass('WorkflowTriggerHandler');
 
     Map<Id, WorkflowDefinition> definitions = WorkflowDefinitions.forProjects(
