@@ -29,6 +29,15 @@ private class SelectorBaseTest {
     }
   }
 
+  private class OwnerAccountSelector extends AccountSelector {
+    protected override List<String> getRelationshipFields() {
+      return new List<String>{ 'Owner.Name', 'owner.name' };
+    }
+    List<Account> firstTwo() {
+      return (List<Account>) query(null, null, 2);
+    }
+  }
+
   private class SystemModeAccountSelector extends AccountSelector {
     protected override System.AccessLevel getAccessLevel() {
       return System.AccessLevel.SYSTEM_MODE;
@@ -50,6 +59,19 @@ private class SelectorBaseTest {
       'Id, Name, Description',
       new AccountSelector().getFieldListString()
     );
+  }
+
+  @IsTest
+  static void relationshipFieldsAndRowLimit() {
+    OwnerAccountSelector selector = new OwnerAccountSelector();
+    Assert.areEqual(
+      'Id, Name, Description, Owner.Name',
+      selector.getFieldListString(),
+      'relationship fields last, without duplicates'
+    );
+    List<Account> rows = selector.firstTwo();
+    Assert.areEqual(2, rows.size());
+    Assert.isNotNull(rows[0].Owner.Name);
   }
 
   @IsTest

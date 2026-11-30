@@ -421,4 +421,20 @@
         <value
     >This change reopens the parent item {0}, which is done. Confirm to continue.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Board_Cursor_Invalid</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Invalid page cursor</shortDescription>
+        <value>The page cursor is invalid. Reload the board.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Board_Request_Invalid</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board request incomplete</shortDescription>
+        <value>Choose a project and a column.</value>
+    </labels>
 </CustomLabels>

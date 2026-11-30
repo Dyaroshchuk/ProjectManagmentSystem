@@ -31,6 +31,15 @@ public abstract inherited sharing class SelectorBase {
   protected abstract List<Schema.SObjectField> getFields();
 
   /**
+   * @description Parent fields every query also returns, e.g. Assignee__r.Name (static
+   * strings only, never user input).
+   * @return relationship field paths
+   */
+  protected virtual List<String> getRelationshipFields() {
+    return new List<String>();
+  }
+
+  /**
    * @description ORDER BY clause used by {@link #query(String, Map<String, Object>)}.
    * @return order by expression, or blank for none
    */
@@ -65,8 +74,27 @@ public abstract inherited sharing class SelectorBase {
    * @return records
    */
   protected List<SObject> query(String whereClause, Map<String, Object> binds) {
+    return query(whereClause, binds, null);
+  }
+
+  /**
+   * @description Runs a query with bind variables and a row limit.
+   * @param whereClause condition with :bind references, or blank for none
+   * @param binds bind variable values by name
+   * @param rowLimit maximum rows, or null for none
+   * @return records
+   */
+  protected List<SObject> query(
+    String whereClause,
+    Map<String, Object> binds,
+    Integer rowLimit
+  ) {
+    String soql = buildQuery(whereClause);
+    if (rowLimit != null) {
+      soql += ' LIMIT ' + Math.max(rowLimit, 0);
+    }
     return Database.queryWithBinds(
-      buildQuery(whereClause),
+      soql,
       binds == null ? new Map<String, Object>() : binds,
       getAccessLevel()
     );
@@ -94,7 +122,8 @@ public abstract inherited sharing class SelectorBase {
   }
 
   /**
-   * @description Comma-separated field list, Id first, without duplicates.
+   * @description Comma-separated field list (Id first, then fields, then relationship
+   * fields), without duplicates.
    * @return field list
    */
   public String getFieldListString() {
@@ -104,6 +133,11 @@ public abstract inherited sharing class SelectorBase {
       String name = field.getDescribe().getName();
       if (seen.add(name.toLowerCase())) {
         names.add(name);
+      }
+    }
+    for (String path : getRelationshipFields()) {
+      if (seen.add(path.toLowerCase())) {
+        names.add(path);
       }
     }
     return String.join(names, ', ');
