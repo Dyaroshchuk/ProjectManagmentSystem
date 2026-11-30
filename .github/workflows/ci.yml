@@ -1,13 +1,20 @@
 name: CI
 
+# Per push / PR: static checks + a check-only deploy with all Apex tests in a dedicated
+# Developer Edition org (validate = nothing is saved, no Dev Hub quota).
+# Nightly / manual: the same on a fresh scratch org (Dev Hub allows 6 signups per day,
+# 3 active; skipped with a warning when the allowance is used up).
 on:
   push:
     branches: [master]
+    paths-ignore: ["**.md", "docs/**"]
   pull_request:
+    paths-ignore: ["**.md", "docs/**"]
+  schedule:
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
-# One run per branch/PR at a time; a new push cancels the old run
-# (saves Dev Hub scratch org limits: 3 active, 6 per day).
+# One run per branch/PR at a time; a new push cancels the old run.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -60,9 +67,43 @@ jobs:
           path: code-analyzer-results.html
           if-no-files-found: ignore
 
-  org:
-    name: Scratch org deploy + Apex tests
+  validate:
+    name: Deploy validation + Apex tests (CI org)
     needs: static
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli
+
+      - name: Authenticate CI org (SFDX auth URL)
+        env:
+          SF_CI_ORG_AUTH_URL: ${{ secrets.SF_CI_ORG_AUTH_URL }}
+        run: |
+          if [ -z "$SF_CI_ORG_AUTH_URL" ]; then
+            echo "::error::Secret SF_CI_ORG_AUTH_URL is not set (see README, CI section)."
+            exit 1
+          fi
+          printf '%s' "$SF_CI_ORG_AUTH_URL" | tr -d '[:space:]' > "$RUNNER_TEMP/auth.txt"
+          sf org login sfdx-url --sfdx-url-file "$RUNNER_TEMP/auth.txt" --alias ci-org
+          rm -f "$RUNNER_TEMP/auth.txt"
+
+      # Check-only: deploys, runs every local test, then rolls everything back, so the
+      # org never drifts and its admin has no PMIMP permission sets (like a fresh org).
+      - name: Validate deploy + Apex tests
+        run: |
+          sf project deploy validate             --source-dir force-app             --target-org ci-org             --test-level RunLocalTests             --coverage-formatters text-summary             --wait 60
+
+  scratch:
+    name: Fresh scratch org deploy + Apex tests
+    needs: static
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     env:
       SCRATCH_ALIAS: ci
@@ -95,7 +136,22 @@ jobs:
             --set-default-dev-hub
           rm -f "$RUNNER_TEMP/server.key"
 
+      - name: Check scratch org allowance
+        id: quota
+        run: |
+          LIMITS="$(sf limits api display --target-org DevHub --json)"
+          DAILY="$(echo "$LIMITS" | jq '.result[] | select(.name=="DailyScratchOrgs") | .remaining')"
+          ACTIVE="$(echo "$LIMITS" | jq '.result[] | select(.name=="ActiveScratchOrgs") | .remaining')"
+          echo "Daily signups left: $DAILY, active slots left: $ACTIVE"
+          if [ "${DAILY:-0}" -le 0 ] || [ "${ACTIVE:-0}" -le 0 ]; then
+            MSG="Skipped the fresh scratch org run: Dev Hub allowance used up (daily left: $DAILY, active left: $ACTIVE)."
+            echo "::warning::$MSG"
+            echo "$MSG" >> "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create scratch org
+        if: steps.quota.outputs.skip != 'true'
         env:
           # The Dev Hub is authorized via an External Client App (JWT). Scratch org
           # signup can't replicate an ECA into the new org (error C-1016), so let
@@ -113,14 +169,12 @@ jobs:
             --wait 20
 
       - name: Deploy source
+        if: steps.quota.outputs.skip != 'true'
         run: sf project deploy start --target-org "$SCRATCH_ALIAS" --wait 30
 
       - name: Apex tests
+        if: steps.quota.outputs.skip != 'true'
         run: |
-          if ! find force-app -name '*.cls' | grep -q .; then
-            echo "No Apex classes yet - skipping Apex tests."
-            exit 0
-          fi
           sf apex run test \
             --target-org "$SCRATCH_ALIAS" \
             --test-level RunLocalTests \
@@ -129,5 +183,5 @@ jobs:
             --wait 30
 
       - name: Delete scratch org
-        if: always()
+        if: always() && steps.quota.outputs.skip != 'true'
         run: sf org delete scratch --target-org "$SCRATCH_ALIAS" --no-prompt || true

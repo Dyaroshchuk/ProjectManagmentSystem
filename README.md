@@ -86,16 +86,28 @@ the user record in Setup.
 
 ## Continuous integration
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on pushes to `master` and
-on pull requests:
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) has three jobs:
 
-1. Prettier, ESLint, LWC Jest, Code Analyzer (report uploaded as an artifact).
-2. JWT login to the Dev Hub, a one-day scratch org, deploy, Apex tests; the scratch
-   org is always deleted.
+| Job                                     | When                                              | What                                                                                                                                                                   |
+| --------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lint, format, Jest, Code Analyzer       | every push to `master`, every PR, nightly, manual | Prettier, ESLint, LWC Jest, Code Analyzer (report uploaded as an artifact)                                                                                             |
+| Deploy validation + Apex tests (CI org) | every push to `master`, every PR, manual          | Check-only deploy with all local Apex tests in a dedicated Developer Edition org; nothing is saved there                                                               |
+| Fresh scratch org deploy + Apex tests   | nightly (03:00 UTC), manual                       | JWT login to the Dev Hub, a one-day scratch org, deploy, Apex tests, org deleted. Skipped with a warning when the Dev Hub's daily scratch org allowance (6) is used up |
 
-Required repository secrets: `SF_CLIENT_ID` (consumer key of the Dev Hub External
-Client App), `SF_JWT_KEY` (private key matching the app's certificate) and
-`SF_DEVHUB_USERNAME`.
+Pushes that change only Markdown or `docs/` don't run CI.
+
+Required repository secrets:
+
+- `SF_CI_ORG_AUTH_URL`: SFDX auth URL of the CI Developer Edition org. To set it up once:
+  1. Sign up for a free Developer Edition org at
+     [developer.salesforce.com/signup](https://developer.salesforce.com/signup) and use
+     it only for CI.
+  2. `sf org login web -a pmimp-ci-de`
+  3. `sf org display -o pmimp-ci-de --verbose --json` and copy `result.sfdxAuthUrl`.
+  4. Add it as the repository secret `SF_CI_ORG_AUTH_URL`.
+- `SF_CLIENT_ID` (consumer key of the Dev Hub External Client App), `SF_JWT_KEY`
+  (private key matching the app's certificate) and `SF_DEVHUB_USERNAME`: used by the
+  scratch org job.
 
 ## Project structure
 
