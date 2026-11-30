@@ -2,7 +2,9 @@
  * @description Writes activity-log rows: upsert on Unique_Key__c
  * (TransactionId:RecordId:Field, so a retried event changes nothing) and Read access for
  * the workspace's Viewers group (which contains Editors and Admins). Used by the event
- * subscriber and by the fallback when publishing fails. System mode: logging must be
+ * subscriber and by the fallback when publishing fails. Rows are saved one by one: a row
+ * that can't be written (its item was deleted, or the other path already wrote it) is
+ * skipped and logged once as Warn instead of failing the rest. System mode: logging must be
  * complete whoever saved (it runs as the Automated Process user).
  */
 public with sharing class ActivityLogWriter {
@@ -21,7 +23,7 @@ public with sharing class ActivityLogWriter {
   /**
    * @description Upserts the rows of these envelopes and shares them.
    * @param envelopes changes with who and when
-   * @return the rows
+   * @return the rows written
    */
   public List<Activity_Log__c> write(List<ActivityEnvelope> envelopes) {
     Map<String, Activity_Log__c> rowsByKey = new Map<String, Activity_Log__c>();
@@ -35,17 +37,36 @@ public with sharing class ActivityLogWriter {
     if (rows.isEmpty()) {
       return rows;
     }
-    Database.upsert(
+    List<Database.UpsertResult> results = Database.upsert(
       rows,
       Activity_Log__c.Unique_Key__c,
-      true,
+      false,
       System.AccessLevel.SYSTEM_MODE
     );
+    List<Activity_Log__c> saved = new List<Activity_Log__c>();
+    List<String> problems = new List<String>();
+    for (Integer i = 0; i < results.size(); i++) {
+      if (results[i].isSuccess()) {
+        saved.add(rows[i]);
+      } else {
+        problems.add(
+          rows[i].Unique_Key__c + ': ' + results[i].getErrors()[0].getMessage()
+        );
+      }
+    }
+    if (!problems.isEmpty()) {
+      Logger.warn(
+          'ActivityLogWriter.write',
+          problems.size() + ' activity row(s) not written'
+        )
+        .withContext(problems);
+      Logger.flush();
+    }
     SharingService.instance.shareWithWorkspaceGroups(
-      rows,
+      saved,
       SharingService.ACTIVITY_LOG_ACCESS
     );
-    return rows;
+    return saved;
   }
 
   private static Activity_Log__c toRow(

@@ -131,10 +131,11 @@ private class SharingMatrixTest {
       WHERE Workspace__c = :ws.Id
       WITH SYSTEM_MODE
     ];
+    // The row this test made (rows from the activity log have a Unique_Key__c).
     Activity_Log__c log = [
       SELECT Id
       FROM Activity_Log__c
-      WHERE Workspace__c = :ws.Id
+      WHERE Workspace__c = :ws.Id AND Unique_Key__c = NULL
       WITH SYSTEM_MODE
     ];
     return new List<Id>{ ws.Id, item.Project__c, item.Id, log.Id };
