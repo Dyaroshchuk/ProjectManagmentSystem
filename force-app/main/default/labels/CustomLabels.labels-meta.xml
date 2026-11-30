@@ -110,4 +110,98 @@
         <shortDescription>New owner must be an active member</shortDescription>
         <value>The new owner must be an active member of the workspace.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Invalid_Json</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow JSON is invalid</shortDescription>
+        <value>The workflow definition is not valid JSON.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Schema_Version</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unsupported workflow schema version</shortDescription>
+        <value>Workflow schema version {0} is not supported.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_No_Statuses</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow needs a status</shortDescription>
+        <value>A workflow needs at least one status.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Invalid_Key</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Invalid status key</shortDescription>
+        <value
+    >Status key &quot;{0}&quot; must start with a capital letter and use only capital letters, digits and underscores (40 characters at most).</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Duplicate_Key</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Duplicate status key</shortDescription>
+        <value>Status key {0} is used more than once.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Label_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status label required</shortDescription>
+        <value>Status {0} needs a label.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Invalid_Category</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unknown status category</shortDescription>
+        <value
+    >Status {0} has an unknown category &quot;{1}&quot;. Use NOT_STARTED, IN_PROGRESS or DONE.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_No_Done</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow needs a DONE status</shortDescription>
+        <value
+    >A workflow needs at least one status in the DONE category.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Default_Missing</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default status not found</shortDescription>
+        <value
+    >The default status &quot;{0}&quot; is not one of the workflow statuses.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Default_Done</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default status is DONE</shortDescription>
+        <value
+    >The default status {0} is in the DONE category. New items must start open.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Unknown_Transition</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Transition to unknown status</shortDescription>
+        <value
+    >The transition from {0} to {1} uses a status that is not in the workflow.</value>
+    </labels>
 </CustomLabels>
