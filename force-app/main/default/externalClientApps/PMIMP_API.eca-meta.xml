@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ExternalClientApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <contactEmail>pmimp-admin@example.com</contactEmail>
+    <description
+  >OAuth access to the PMIMP REST API (/services/apexrest/v1/) for external clients such as Postman. Only users with the PMIMP API Access permission set may use it.</description>
+    <distributionState>Local</distributionState>
+    <isProtected>false</isProtected>
+    <label>PMIMP API</label>
+</ExternalClientApplication>

@@ -85,6 +85,34 @@ To log in as a demo user, set a password with
 `sf org generate password -o pmimp --on-behalf-of <username>`, or use **Login** on
 the user record in Setup.
 
+## REST API
+
+External clients call `https://<my-domain>/services/apexrest/v1/...` with OAuth 2.0
+through the External Client App **PMIMP API** (deployed with the source). Calls run as
+the signed-in user, so workspace roles and sharing apply exactly as in the UI.
+
+- Scopes: `api`, `refresh_token`. PKCE is required, and so is the consumer secret.
+- Only admin-approved users may authorize: assign the permission set
+  **PMIMP API Access** (the seeded workspace owner has it).
+- Callback URLs: `https://oauth.pstmn.io/v1/callback` (Postman) and
+  `http://localhost:1717/OauthRedirect` (Salesforce CLI).
+
+To connect a client:
+
+1. In Setup, open **External Client App Manager → PMIMP API → Settings → OAuth Settings**
+   and copy the consumer key and secret (they are generated per org).
+2. Postman: Authorization type **OAuth 2.0**, grant type **Authorization Code (With
+   PKCE)**, auth URL `https://<my-domain>/services/oauth2/authorize`, token URL
+   `https://<my-domain>/services/oauth2/token`, scope `api refresh_token`, and the key and
+   secret from step 1.
+3. Start with `GET /services/apexrest/v1/workspaces` to find your workspace IDs.
+
+Errors share one JSON shape (`code`, `message`, `fields`, `details`, `correlationId`):
+400 for validation and business rules, 403 `FORBIDDEN`, 404 `NOT_FOUND`, 409 `CONFLICT`,
+`STATUS_IN_USE` or `CONFIRMATION_REQUIRED`, and 500 `INTERNAL_ERROR`. Send an
+`X-PMIMP-Correlation-Id` header (letters, digits, `-`, `_`, up to 64) to trace a call in
+the technical log.
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) has three jobs:

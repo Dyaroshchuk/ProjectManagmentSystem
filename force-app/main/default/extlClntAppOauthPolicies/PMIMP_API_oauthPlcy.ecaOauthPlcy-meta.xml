@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ExtlClntAppOauthConfigurablePolicies
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+>
+    <commaSeparatedPermissionSet>PMIMP_API_Access</commaSeparatedPermissionSet>
+    <externalClientApplication>PMIMP_API</externalClientApplication>
+    <isClientCredentialsFlowEnabled>false</isClientCredentialsFlowEnabled>
+    <label>PMIMP API OAuth Policies</label>
+    <permittedUsersPolicyType
+  >AdminApprovedPreAuthorized</permittedUsersPolicyType>
+</ExtlClntAppOauthConfigurablePolicies>
