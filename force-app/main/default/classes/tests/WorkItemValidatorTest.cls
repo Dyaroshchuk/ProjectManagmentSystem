@@ -293,7 +293,10 @@ private class WorkItemValidatorTest {
   @IsTest
   static void aMissingParentIsRejected() {
     Work_Item__c gone = insertItem(newItem('TODO'));
+    // Items are never deleted except with the bypass (what an admin's bypass does).
+    BypassService.bypass('WorkItemTriggerHandler');
     Database.delete(gone, System.AccessLevel.SYSTEM_MODE);
+    BypassService.clearBypass('WorkItemTriggerHandler');
     Work_Item__c orphan = newItem('TODO');
     orphan.Parent__c = gone.Id;
     Assert.areEqual(ErrorCodes.INVALID_PARENT, codeOf(orphan, true));

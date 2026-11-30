@@ -349,7 +349,10 @@ private class WorkflowServiceTest {
       WHERE Status_Key__c = 'DONE'
       WITH SYSTEM_MODE
     ];
-    delete item; // system context; users can't delete items
+    // Items are never deleted except with the bypass (what an admin's bypass does).
+    BypassService.bypass('WorkItemTriggerHandler');
+    Database.delete(item, System.AccessLevel.SYSTEM_MODE);
+    BypassService.clearBypass('WorkItemTriggerHandler');
     StatusRemapBatch job = new StatusRemapBatch(
       project('WF').Id,
       new Map<String, String>{ 'DONE' => 'PUBLISHED' },

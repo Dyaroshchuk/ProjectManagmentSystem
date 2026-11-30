@@ -403,4 +403,22 @@
         <value
     >This project or workspace is archived, so its items are read-only.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Delete</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription
+    >Work items are archived, not deleted</shortDescription>
+        <value>Work items cannot be deleted. Archive them instead.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Reopen_Confirm</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent will reopen</shortDescription>
+        <value
+    >This change reopens the parent item {0}, which is done. Confirm to continue.</value>
+    </labels>
 </CustomLabels>
