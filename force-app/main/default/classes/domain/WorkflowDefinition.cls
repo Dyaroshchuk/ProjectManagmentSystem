@@ -30,25 +30,34 @@ public with sharing class WorkflowDefinition {
   };
 
   /** @description Format version of this definition. */
+  @AuraEnabled
   public Integer schemaVersion;
   /** @description Status of new items. */
+  @AuraEnabled
   public String defaultStatus;
   /** @description Board columns. */
+  @AuraEnabled
   public List<Status> statuses;
   /** @description Allowed moves by source status; null allows every move. */
+  @AuraEnabled
   public Map<String, List<String>> transitions;
 
   /** @description One status (board column). */
   public class Status {
     /** @description Stable key stored on items, e.g. IN_REVIEW. */
+    @AuraEnabled
     public String key;
     /** @description Column title. */
+    @AuraEnabled
     public String label;
     /** @description NOT_STARTED, IN_PROGRESS or DONE. */
+    @AuraEnabled
     public String category;
     /** @description Column order, lowest first. */
+    @AuraEnabled
     public Integer order;
     /** @description Column color, e.g. #2F80ED. */
+    @AuraEnabled
     public String color;
   }
 

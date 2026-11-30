@@ -1,6 +1,10 @@
 import { LightningElement, api, wire } from "lwc";
 import { refreshApex } from "@salesforce/apex";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
+import {
+  registerRefreshHandler,
+  unregisterRefreshHandler
+} from "lightning/refresh";
 import getBoard from "@salesforce/apex/BoardController.getBoard";
 import loadMore from "@salesforce/apex/BoardController.loadMore";
 import moveItem from "@salesforce/apex/WorkItemController.moveItem";
@@ -33,6 +37,17 @@ export default class PmimpBoard extends LightningElement {
   error;
   isLoading = true;
   wiredBoard;
+
+  refreshHandlerId;
+
+  // A RefreshEvent on the page (e.g. the workflow editor saved) reloads the board.
+  connectedCallback() {
+    this.refreshHandlerId = registerRefreshHandler(this, this.refresh);
+  }
+
+  disconnectedCallback() {
+    unregisterRefreshHandler(this.refreshHandlerId);
+  }
 
   @wire(getBoard, {
     projectId: "$recordId",

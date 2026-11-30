@@ -793,4 +793,197 @@
         <value
     >Archive {0} and its {1} open subtasks? They will be hidden from the board.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow editor title</shortDescription>
+        <value>Workflow</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Edit</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Show the workflow editor</shortDescription>
+        <value>Edit workflow</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Hide</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Hide the workflow editor</shortDescription>
+        <value>Hide</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Version</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow version</shortDescription>
+        <value>Version {0}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Key</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status key column</shortDescription>
+        <value>Key</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Label</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status name column</shortDescription>
+        <value>Name</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Category</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status category column</shortDescription>
+        <value>Category</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Color</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status color column</shortDescription>
+        <value>Color</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Default</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Default status picker</shortDescription>
+        <value>New items start in</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Add_Status</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Add status button</shortDescription>
+        <value>Add status</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Remove</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Remove status button</shortDescription>
+        <value>Remove</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Restrict</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Restrict transitions toggle</shortDescription>
+        <value>Only allow the moves checked below</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Transitions</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Transition matrix caption</shortDescription>
+        <value>Allowed moves (from the row to the column)</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Template</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Template picker</shortDescription>
+        <value>Template</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Apply_Template</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Switch template button</shortDescription>
+        <value>Switch to template</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Save</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Save workflow button</shortDescription>
+        <value>Save workflow</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Saved</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow saved toast</shortDescription>
+        <value>Workflow saved.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Mapping_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status mapping prompt</shortDescription>
+        <value
+    >Some removed statuses still have items. Choose where they go:</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Mapping_Item</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status mapping row</shortDescription>
+        <value>{0} ({1} items)</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Mapping_Save</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Save with mapping button</shortDescription>
+        <value>Move the items and save</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Workflow_Reload</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Reload workflow button</shortDescription>
+        <value>Reload</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Category_Not_Started</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>NOT_STARTED category</shortDescription>
+        <value>Not started</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Category_In_Progress</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>IN_PROGRESS category</shortDescription>
+        <value>In progress</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Category_Done</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>DONE category</shortDescription>
+        <value>Done</value>
+    </labels>
 </CustomLabels>

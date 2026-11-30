@@ -40,7 +40,8 @@ public with sharing class StatusRemapPlan {
    * @param statusMapping new status per removed status, may be null
    * @return this plan
    * @throws ConflictException STATUS_IN_USE when a removed status in use has no mapping
-   * (details: statuses = item count per unmapped key)
+   * (details: statuses = item count per unmapped key, targets = [{key, label}] of the new
+   * workflow)
    * @throws ValidationException when a mapping targets a status the new workflow lacks
    */
   public StatusRemapPlan forItems(
@@ -66,7 +67,12 @@ public with sharing class StatusRemapPlan {
         )
         .withCode(ErrorCodes.STATUS_IN_USE)
         .withField('statusMapping')
-        .withDetails(new Map<String, Object>{ 'statuses' => unmappedCounts });
+        .withDetails(
+          new Map<String, Object>{
+            'statuses' => unmappedCounts,
+            'targets' => targets()
+          }
+        );
     }
     return this;
   }
@@ -79,6 +85,17 @@ public with sharing class StatusRemapPlan {
     Set<String> keys = new Set<String>(newKeyByOldKey.keySet());
     keys.addAll(resyncKeys);
     return keys;
+  }
+
+  // The new workflow's statuses, so a client can ask where items should go.
+  private List<Map<String, String>> targets() {
+    List<Map<String, String>> targets = new List<Map<String, String>>();
+    for (WorkflowDefinition.Status status : newDefinition.orderedStatuses()) {
+      targets.add(
+        new Map<String, String>{ 'key' => status.key, 'label' => status.label }
+      );
+    }
+    return targets;
   }
 
   private void planKey(String key, Integer itemCount) {

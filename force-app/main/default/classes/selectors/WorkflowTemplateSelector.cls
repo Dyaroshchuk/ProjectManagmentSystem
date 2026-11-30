@@ -40,6 +40,22 @@ public with sharing class WorkflowTemplateSelector {
     return template;
   }
 
+  /**
+   * @description Every template, in Sort_Order__c order.
+   * @return templates
+   */
+  public List<Workflow_Template__mdt> selectAll() {
+    // Sorted here: custom metadata SOQL ignores ORDER BY on custom fields.
+    List<Workflow_Template__mdt> templates = [
+      SELECT DeveloperName, MasterLabel, Is_Default__c, Sort_Order__c
+      FROM Workflow_Template__mdt
+      WITH USER_MODE
+      LIMIT 200
+    ];
+    templates.sort(new BySortOrder());
+    return templates;
+  }
+
   private Map<String, Workflow_Template__mdt> templatesByKey() {
     if (templateByKey == null) {
       templateByKey = new Map<String, Workflow_Template__mdt>();
@@ -56,5 +72,20 @@ public with sharing class WorkflowTemplateSelector {
       }
     }
     return templateByKey;
+  }
+
+  // Sort_Order__c ascending; templates without one go last.
+  private class BySortOrder implements Comparator<Workflow_Template__mdt> {
+    /**
+     * @description Compares two templates by sort order.
+     * @param a first template
+     * @param b second template
+     * @return negative, zero or positive
+     */
+    public Integer compare(Workflow_Template__mdt a, Workflow_Template__mdt b) {
+      Decimal left = a.Sort_Order__c == null ? 999 : a.Sort_Order__c;
+      Decimal right = b.Sort_Order__c == null ? 999 : b.Sort_Order__c;
+      return left == right ? 0 : (left < right ? -1 : 1);
+    }
   }
 }

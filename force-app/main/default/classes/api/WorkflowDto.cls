@@ -4,17 +4,26 @@
  */
 public with sharing class WorkflowDto {
   /** @description Project the workflow belongs to. */
+  @AuraEnabled
   public Id projectId;
   /** @description Workflow record. */
+  @AuraEnabled
   public Id workflowId;
   /** @description Optimistic lock: send it back unchanged when saving. */
+  @AuraEnabled
   public Integer version;
   /** @description Template the workflow was created from or last switched to. */
+  @AuraEnabled
   public String templateKey;
   /** @description Statuses and transitions. */
+  @AuraEnabled
   public WorkflowDefinition definition;
   /** @description True while items are being moved to new statuses in the background. */
+  @AuraEnabled
   public Boolean remapInProgress = false;
+  /** @description Whether the caller may change the workflow (Owner, Admin). */
+  @AuraEnabled
+  public Boolean canEdit = false;
 
   /**
    * @description DTO of a workflow record.

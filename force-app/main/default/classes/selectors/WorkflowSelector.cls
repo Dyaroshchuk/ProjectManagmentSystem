@@ -18,6 +18,10 @@ public with sharing class WorkflowSelector extends SelectorBase {
     return Workflow__c.SObjectType;
   }
 
+  protected override List<String> getRelationshipFields() {
+    return new List<String>{ 'Project__r.Workspace__c' };
+  }
+
   protected override List<Schema.SObjectField> getFields() {
     return new List<Schema.SObjectField>{
       Workflow__c.Project__c,

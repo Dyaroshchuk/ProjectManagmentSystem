@@ -41,6 +41,30 @@ import modalNewSubtask from "@salesforce/label/c.PMIMP_Modal_New_Subtask";
 import modalArchiveTitle from "@salesforce/label/c.PMIMP_Modal_Archive_Title";
 import modalArchiveConfirm from "@salesforce/label/c.PMIMP_Modal_Archive_Confirm";
 import modalArchiveConfirmSubtasks from "@salesforce/label/c.PMIMP_Modal_Archive_Confirm_Subtasks";
+import workflowTitle from "@salesforce/label/c.PMIMP_Workflow_Title";
+import workflowEdit from "@salesforce/label/c.PMIMP_Workflow_Edit";
+import workflowHide from "@salesforce/label/c.PMIMP_Workflow_Hide";
+import workflowVersion from "@salesforce/label/c.PMIMP_Workflow_Version";
+import workflowKey from "@salesforce/label/c.PMIMP_Workflow_Key";
+import workflowLabel from "@salesforce/label/c.PMIMP_Workflow_Label";
+import workflowCategory from "@salesforce/label/c.PMIMP_Workflow_Category";
+import workflowColor from "@salesforce/label/c.PMIMP_Workflow_Color";
+import workflowDefault from "@salesforce/label/c.PMIMP_Workflow_Default";
+import workflowAddStatus from "@salesforce/label/c.PMIMP_Workflow_Add_Status";
+import workflowRemove from "@salesforce/label/c.PMIMP_Workflow_Remove";
+import workflowRestrict from "@salesforce/label/c.PMIMP_Workflow_Restrict";
+import workflowTransitions from "@salesforce/label/c.PMIMP_Workflow_Transitions";
+import workflowTemplate from "@salesforce/label/c.PMIMP_Workflow_Template";
+import workflowApplyTemplate from "@salesforce/label/c.PMIMP_Workflow_Apply_Template";
+import workflowSave from "@salesforce/label/c.PMIMP_Workflow_Save";
+import workflowSaved from "@salesforce/label/c.PMIMP_Workflow_Saved";
+import workflowMappingTitle from "@salesforce/label/c.PMIMP_Workflow_Mapping_Title";
+import workflowMappingItem from "@salesforce/label/c.PMIMP_Workflow_Mapping_Item";
+import workflowMappingSave from "@salesforce/label/c.PMIMP_Workflow_Mapping_Save";
+import workflowReload from "@salesforce/label/c.PMIMP_Workflow_Reload";
+import categoryNotStarted from "@salesforce/label/c.PMIMP_Category_Not_Started";
+import categoryInProgress from "@salesforce/label/c.PMIMP_Category_In_Progress";
+import categoryDone from "@salesforce/label/c.PMIMP_Category_Done";
 
 export const labels = {
   boardTitle,
@@ -82,7 +106,31 @@ export const labels = {
   modalNewSubtask,
   modalArchiveTitle,
   modalArchiveConfirm,
-  modalArchiveConfirmSubtasks
+  modalArchiveConfirmSubtasks,
+  workflowTitle,
+  workflowEdit,
+  workflowHide,
+  workflowVersion,
+  workflowKey,
+  workflowLabel,
+  workflowCategory,
+  workflowColor,
+  workflowDefault,
+  workflowAddStatus,
+  workflowRemove,
+  workflowRestrict,
+  workflowTransitions,
+  workflowTemplate,
+  workflowApplyTemplate,
+  workflowSave,
+  workflowSaved,
+  workflowMappingTitle,
+  workflowMappingItem,
+  workflowMappingSave,
+  workflowReload,
+  categoryNotStarted,
+  categoryInProgress,
+  categoryDone
 };
 
 /**

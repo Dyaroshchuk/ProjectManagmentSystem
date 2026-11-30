@@ -27,6 +27,12 @@
                 <identifier>c_pmimpBoard</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>pmimpWorkflowEditor</componentName>
+                <identifier>c_pmimpWorkflowEditor</identifier>
+            </componentInstance>
+        </itemInstances>
         <name>main</name>
         <type>Region</type>
     </flexiPageRegions>

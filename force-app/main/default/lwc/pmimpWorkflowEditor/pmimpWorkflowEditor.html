@@ -1,0 +1,247 @@
+<template>
+  <template lwc:if={canEdit}>
+    <lightning-card title={labels.workflowTitle} icon-name="standard:flow">
+      <div slot="actions" class="slds-grid slds-grid_vertical-align-center">
+        <span
+          class="version slds-text-body_small slds-text-color_weak slds-m-right_small"
+        >
+          {versionText}
+        </span>
+        <lightning-button
+          class="toggle"
+          label={toggleLabel}
+          onclick={handleToggle}
+        ></lightning-button>
+      </div>
+
+      <template lwc:if={isExpanded}>
+        <div class="editor slds-is-relative slds-p-horizontal_medium">
+          <template lwc:if={isBusy}>
+            <lightning-spinner
+              alternative-text={labels.loading}
+              size="small"
+            ></lightning-spinner>
+          </template>
+
+          <template lwc:if={hasErrors}>
+            <div
+              class="errors slds-text-color_error slds-m-bottom_small"
+              role="alert"
+            >
+              <ul>
+                <template for:each={errors} for:item="message">
+                  <li key={message}>{message}</li>
+                </template>
+              </ul>
+              <template lwc:if={isConflict}>
+                <lightning-button
+                  class="reload slds-m-top_x-small"
+                  label={labels.workflowReload}
+                  onclick={handleReload}
+                ></lightning-button>
+              </template>
+            </div>
+          </template>
+
+          <template lwc:if={mapping}>
+            <div
+              class="mapping slds-box slds-theme_warning slds-m-bottom_small"
+            >
+              <p class="slds-m-bottom_x-small">{labels.workflowMappingTitle}</p>
+              <template for:each={mapping.rows} for:item="row">
+                <lightning-combobox
+                  key={row.key}
+                  class="mapping-target"
+                  data-key={row.key}
+                  label={row.text}
+                  options={mapping.options}
+                  value={row.target}
+                  onchange={handleMappingChange}
+                ></lightning-combobox>
+              </template>
+              <lightning-button
+                class="save-mapping slds-m-top_x-small"
+                variant="brand"
+                label={labels.workflowMappingSave}
+                onclick={handleSaveWithMapping}
+              ></lightning-button>
+            </div>
+          </template>
+
+          <table
+            class="statuses slds-table slds-table_bordered slds-table_cell-buffer"
+          >
+            <thead>
+              <tr>
+                <th scope="col">{labels.workflowKey}</th>
+                <th scope="col">{labels.workflowLabel}</th>
+                <th scope="col">{labels.workflowCategory}</th>
+                <th scope="col">{labels.workflowColor}</th>
+                <th scope="col"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <template for:each={rows} for:item="row">
+                <tr key={row.uid} class="status-row">
+                  <td>
+                    <lightning-input
+                      variant="label-hidden"
+                      label={labels.workflowKey}
+                      data-uid={row.uid}
+                      data-field="key"
+                      value={row.key}
+                      disabled={row.keyLocked}
+                      onchange={handleStatusChange}
+                    ></lightning-input>
+                  </td>
+                  <td>
+                    <lightning-input
+                      variant="label-hidden"
+                      label={labels.workflowLabel}
+                      data-uid={row.uid}
+                      data-field="label"
+                      value={row.label}
+                      onchange={handleStatusChange}
+                    ></lightning-input>
+                  </td>
+                  <td>
+                    <lightning-combobox
+                      variant="label-hidden"
+                      label={labels.workflowCategory}
+                      data-uid={row.uid}
+                      data-field="category"
+                      options={categoryOptions}
+                      value={row.category}
+                      onchange={handleStatusChange}
+                    ></lightning-combobox>
+                  </td>
+                  <td>
+                    <lightning-input
+                      variant="label-hidden"
+                      type="color"
+                      label={labels.workflowColor}
+                      data-uid={row.uid}
+                      data-field="color"
+                      value={row.color}
+                      onchange={handleStatusChange}
+                    ></lightning-input>
+                  </td>
+                  <td class="slds-text-align_right">
+                    <lightning-button-icon
+                      class="move-up"
+                      icon-name="utility:arrowup"
+                      alternative-text={labels.moveUp}
+                      data-uid={row.uid}
+                      disabled={row.isFirst}
+                      onclick={handleMoveUp}
+                    ></lightning-button-icon>
+                    <lightning-button-icon
+                      class="move-down"
+                      icon-name="utility:arrowdown"
+                      alternative-text={labels.moveDown}
+                      data-uid={row.uid}
+                      disabled={row.isLast}
+                      onclick={handleMoveDown}
+                    ></lightning-button-icon>
+                    <lightning-button-icon
+                      class="remove"
+                      icon-name="utility:delete"
+                      alternative-text={labels.workflowRemove}
+                      data-uid={row.uid}
+                      onclick={handleRemoveStatus}
+                    ></lightning-button-icon>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+          <lightning-button
+            class="add-status slds-m-vertical_x-small"
+            icon-name="utility:add"
+            label={labels.workflowAddStatus}
+            onclick={handleAddStatus}
+          ></lightning-button>
+
+          <lightning-combobox
+            class="default-status"
+            label={labels.workflowDefault}
+            options={statusOptions}
+            value={model.defaultStatus}
+            onchange={handleDefaultChange}
+          ></lightning-combobox>
+
+          <lightning-input
+            class="restrict slds-m-top_small"
+            type="toggle"
+            label={labels.workflowRestrict}
+            checked={model.restricted}
+            message-toggle-active=""
+            message-toggle-inactive=""
+            onchange={handleRestrictChange}
+          ></lightning-input>
+          <template lwc:if={model.restricted}>
+            <table
+              class="transitions slds-table slds-table_bordered slds-m-top_x-small"
+            >
+              <caption class="slds-text-body_small slds-text-color_weak">
+                {labels.workflowTransitions}
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col"></th>
+                  <template for:each={statusOptions} for:item="target">
+                    <th key={target.value} scope="col">{target.label}</th>
+                  </template>
+                </tr>
+              </thead>
+              <tbody>
+                <template for:each={matrixRows} for:item="row">
+                  <tr key={row.from}>
+                    <th scope="row">{row.label}</th>
+                    <template for:each={row.cells} for:item="cell">
+                      <td key={cell.id} class="slds-text-align_center">
+                        <lightning-input
+                          type="checkbox"
+                          variant="label-hidden"
+                          label={cell.to}
+                          data-from={cell.from}
+                          data-to={cell.to}
+                          checked={cell.checked}
+                          disabled={cell.disabled}
+                          onchange={handleTransitionChange}
+                        ></lightning-input>
+                      </td>
+                    </template>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </template>
+
+          <div
+            class="slds-grid slds-grid_vertical-align-end slds-gutters_small slds-m-vertical_medium"
+          >
+            <lightning-combobox
+              class="template slds-col"
+              label={labels.workflowTemplate}
+              options={templateOptions}
+              value={templateKey}
+              onchange={handleTemplateChange}
+            ></lightning-combobox>
+            <lightning-button
+              class="apply-template slds-col slds-grow-none"
+              label={labels.workflowApplyTemplate}
+              onclick={handleApplyTemplate}
+            ></lightning-button>
+            <lightning-button
+              class="save slds-col slds-grow-none"
+              variant="brand"
+              label={labels.workflowSave}
+              onclick={handleSave}
+            ></lightning-button>
+          </div>
+        </div>
+      </template>
+    </lightning-card>
+  </template>
+</template>

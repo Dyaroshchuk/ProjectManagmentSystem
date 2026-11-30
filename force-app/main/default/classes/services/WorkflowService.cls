@@ -130,6 +130,29 @@ public with sharing class WorkflowService {
   }
 
   /**
+   * @description A project's workflow for the workflow editor: with canEdit for Owners and
+   * Admins.
+   * @param projectId project
+   * @return the workflow
+   * @throws NotFoundException if the project has no workflow the caller can see
+   */
+  public WorkflowDto getWorkflowForEditing(Id projectId) {
+    List<Workflow__c> workflows = WorkflowSelector.instance.selectByProjectIds(
+      new Set<Id>{ projectId }
+    );
+    if (workflows.isEmpty()) {
+      throw notFound(projectId);
+    }
+    WorkflowDto dto = WorkflowDto.fromRecord(workflows[0]);
+    Id workspaceId = workflows[0].Project__r.Workspace__c;
+    dto.canEdit = PermissionService.MANAGER_ROLES.contains(
+      PermissionService.instance.getRoles(new Set<Id>{ workspaceId })
+        .get(workspaceId)
+    );
+    return dto;
+  }
+
+  /**
    * @description Saves a new definition or switches template, then moves affected items.
    * @param request project, loaded version, definition or template, status mapping
    * @return the saved workflow (new version; remapInProgress when a batch moves items)

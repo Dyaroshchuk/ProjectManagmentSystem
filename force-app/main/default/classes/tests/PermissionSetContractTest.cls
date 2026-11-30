@@ -70,7 +70,8 @@ private class PermissionSetContractTest {
     for (
       String controller : new List<String>{
         'BoardController',
-        'WorkItemController'
+        'WorkItemController',
+        'WorkflowController'
       }
     ) {
       Assert.isTrue(hasClassAccess('PMIMP_User', controller), controller);
