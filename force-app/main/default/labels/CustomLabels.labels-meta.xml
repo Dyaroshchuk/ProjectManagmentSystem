@@ -284,4 +284,13 @@
         <value
     >The key prefix can't be changed after the project is created, because work item keys use it.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Key_Locked</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Project busy while numbering items</shortDescription>
+        <value
+    >Someone else is adding items to this project right now. Try again in a moment.</value>
+    </labels>
 </CustomLabels>

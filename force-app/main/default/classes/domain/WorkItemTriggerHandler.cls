@@ -1,12 +1,14 @@
 /**
  * @description Invariants of Work_Item__c. So far: the workspace is copied from the project
- * (task 1.8), the status category follows the project's workflow (task 2.3), and new items
- * are shared with the workspace groups (Edit to Editors, Read to Viewers). Task 2.7 adds
- * defaults, validation, keys, positions and the archive cascade.
+ * (task 1.8), the status category follows the project's workflow (task 2.3), new items get
+ * their key from {@link KeyService} (task 2.5), and new items are shared with the workspace
+ * groups (Edit to Editors, Read to Viewers). Task 2.7 adds defaults, validation, positions
+ * and the archive cascade.
  */
 public with sharing class WorkItemTriggerHandler extends TriggerHandler {
   /**
-   * @description Denormalizes Workspace__c from the project and syncs the category.
+   * @description Denormalizes Workspace__c, syncs the category and assigns keys. A key
+   * conflict (projects locked) fails every item with [CONFLICT].
    * @param newRecords new items
    */
   public override void beforeInsert(List<SObject> newRecords) {
@@ -28,6 +30,13 @@ public with sharing class WorkItemTriggerHandler extends TriggerHandler {
       }
     }
     syncCategories(items, projectIds);
+    try {
+      KeyService.instance.assignKeys(items);
+    } catch (PmimpException e) {
+      for (Work_Item__c item : items) {
+        item.addError(ErrorCodes.format(e.getCode(), e.getMessage()));
+      }
+    }
   }
 
   /**
