@@ -40,6 +40,8 @@ public with sharing class WorkItemSelector extends SelectorBase {
       Work_Item__c.Name,
       Work_Item__c.Title__c,
       Work_Item__c.Project__c,
+      Work_Item__c.Workspace__c,
+      Work_Item__c.Is_Archived__c,
       Work_Item__c.Status_Key__c,
       Work_Item__c.Status_Category__c,
       Work_Item__c.Position__c,
@@ -62,6 +64,15 @@ public with sharing class WorkItemSelector extends SelectorBase {
 
   protected override String getOrderBy() {
     return 'Position__c ASC NULLS LAST, Id ASC';
+  }
+
+  /**
+   * @description Items by ID (archived ones included).
+   * @param itemIds item IDs
+   * @return visible items
+   */
+  public List<Work_Item__c> selectById(Set<Id> itemIds) {
+    return (List<Work_Item__c>) selectSObjectsById(itemIds);
   }
 
   /**

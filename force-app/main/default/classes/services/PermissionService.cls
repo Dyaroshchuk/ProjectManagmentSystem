@@ -10,6 +10,13 @@ public with sharing class PermissionService {
     'Admin'
   };
 
+  /** @description Roles that create, edit and move work items (everyone but Viewers). */
+  public static final Set<String> EDITOR_ROLES = new Set<String>{
+    'Owner',
+    'Admin',
+    'Member'
+  };
+
   /**
    * @description Service instance; tests may replace it with a stub.
    */

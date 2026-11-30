@@ -437,4 +437,38 @@
         <shortDescription>Board request incomplete</shortDescription>
         <value>Choose a project and a column.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Item_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Work item not found</shortDescription>
+        <value>The item does not exist or you do not have access to it.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Item_Changed</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Item changed by someone else</shortDescription>
+        <value
+    >Someone else changed this item. Reload the board and try again.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Board_Stale</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Board changed</shortDescription>
+        <value
+    >The column changed while you were moving the card. Reload the column and try again.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Move_Request_Invalid</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Move request incomplete</shortDescription>
+        <value>Choose the item to move.</value>
+    </labels>
 </CustomLabels>
