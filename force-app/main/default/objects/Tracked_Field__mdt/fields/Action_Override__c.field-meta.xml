@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Action_Override__c</fullName>
+    <description
+  >Action logged for a change of this field; blank = Updated (Is_Archived__c: Archived / Restored).</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Action Override</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Updated</fullName>
+                <default>false</default>
+                <label>Updated</label>
+            </value>
+            <value>
+                <fullName>Status_Changed</fullName>
+                <default>false</default>
+                <label>Status Changed</label>
+            </value>
+            <value>
+                <fullName>Moved</fullName>
+                <default>false</default>
+                <label>Moved</label>
+            </value>
+            <value>
+                <fullName>Assigned</fullName>
+                <default>false</default>
+                <label>Assigned</label>
+            </value>
+            <value>
+                <fullName>Archived</fullName>
+                <default>false</default>
+                <label>Archived</label>
+            </value>
+            <value>
+                <fullName>Restored</fullName>
+                <default>false</default>
+                <label>Restored</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
