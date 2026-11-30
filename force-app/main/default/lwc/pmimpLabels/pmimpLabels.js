@@ -65,6 +65,20 @@ import workflowReload from "@salesforce/label/c.PMIMP_Workflow_Reload";
 import categoryNotStarted from "@salesforce/label/c.PMIMP_Category_Not_Started";
 import categoryInProgress from "@salesforce/label/c.PMIMP_Category_In_Progress";
 import categoryDone from "@salesforce/label/c.PMIMP_Category_Done";
+import timelineTitle from "@salesforce/label/c.PMIMP_Timeline_Title";
+import timelineEmpty from "@salesforce/label/c.PMIMP_Timeline_Empty";
+import timelineShowMore from "@salesforce/label/c.PMIMP_Timeline_Show_More";
+import timelineRefresh from "@salesforce/label/c.PMIMP_Timeline_Refresh";
+import timelineSomeone from "@salesforce/label/c.PMIMP_Timeline_Someone";
+import timelineEmptyValue from "@salesforce/label/c.PMIMP_Timeline_Empty_Value";
+import activityCreated from "@salesforce/label/c.PMIMP_Activity_Created";
+import activityUpdated from "@salesforce/label/c.PMIMP_Activity_Updated";
+import activityStatusChanged from "@salesforce/label/c.PMIMP_Activity_Status_Changed";
+import activityMoved from "@salesforce/label/c.PMIMP_Activity_Moved";
+import activityAssigned from "@salesforce/label/c.PMIMP_Activity_Assigned";
+import activityUnassigned from "@salesforce/label/c.PMIMP_Activity_Unassigned";
+import activityArchived from "@salesforce/label/c.PMIMP_Activity_Archived";
+import activityRestored from "@salesforce/label/c.PMIMP_Activity_Restored";
 
 export const labels = {
   boardTitle,
@@ -130,7 +144,21 @@ export const labels = {
   workflowReload,
   categoryNotStarted,
   categoryInProgress,
-  categoryDone
+  categoryDone,
+  timelineTitle,
+  timelineEmpty,
+  timelineShowMore,
+  timelineRefresh,
+  timelineSomeone,
+  timelineEmptyValue,
+  activityCreated,
+  activityUpdated,
+  activityStatusChanged,
+  activityMoved,
+  activityAssigned,
+  activityUnassigned,
+  activityArchived,
+  activityRestored
 };
 
 /**

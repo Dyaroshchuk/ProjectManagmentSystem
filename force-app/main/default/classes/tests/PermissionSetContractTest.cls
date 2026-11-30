@@ -69,6 +69,7 @@ private class PermissionSetContractTest {
   static void userCanCallTheLwcControllers() {
     for (
       String controller : new List<String>{
+        'ActivityController',
         'BoardController',
         'WorkItemController',
         'WorkflowController'

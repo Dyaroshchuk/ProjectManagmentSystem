@@ -1,0 +1,92 @@
+<template>
+  <lightning-card title={labels.timelineTitle} icon-name="standard:timeline">
+    <div slot="actions">
+      <lightning-button-icon
+        class="refresh"
+        icon-name="utility:refresh"
+        alternative-text={labels.timelineRefresh}
+        onclick={handleRefresh}
+      ></lightning-button-icon>
+    </div>
+    <div class="slds-is-relative slds-p-horizontal_medium">
+      <template lwc:if={isLoading}>
+        <lightning-spinner
+          alternative-text={labels.loading}
+          size="small"
+        ></lightning-spinner>
+      </template>
+      <template lwc:if={errorMessage}>
+        <p class="error slds-text-color_error" role="alert">{errorMessage}</p>
+      </template>
+      <template lwc:if={isEmpty}>
+        <p class="empty slds-text-color_weak">{labels.timelineEmpty}</p>
+      </template>
+      <ul class="entries">
+        <template for:each={entries} for:item="entry">
+          <li key={entry.id} class="entry slds-media slds-m-bottom_small">
+            <div class="slds-media__figure">
+              <lightning-icon
+                icon-name={entry.icon}
+                size="x-small"
+              ></lightning-icon>
+            </div>
+            <div class="slds-media__body">
+              <p class="sentence">
+                <strong class="actor">{entry.actor}</strong>
+                {entry.text}
+              </p>
+              <template lwc:if={entry.showChange}>
+                <p class="change slds-text-body_small">
+                  <template lwc:if={entry.isDatetime}>
+                    <lightning-formatted-date-time
+                      class="old"
+                      value={entry.oldValue}
+                      year="numeric"
+                      month="short"
+                      day="2-digit"
+                      hour="2-digit"
+                      minute="2-digit"
+                    ></lightning-formatted-date-time>
+                    &rarr;
+                    <lightning-formatted-date-time
+                      class="new"
+                      value={entry.newValue}
+                      year="numeric"
+                      month="short"
+                      day="2-digit"
+                      hour="2-digit"
+                      minute="2-digit"
+                    ></lightning-formatted-date-time>
+                  </template>
+                  <template lwc:else>
+                    <span class="old">{entry.oldText}</span>
+                    &rarr;
+                    <span class="new">{entry.newText}</span>
+                  </template>
+                </p>
+              </template>
+              <p class="when slds-text-body_small slds-text-color_weak">
+                <lightning-formatted-date-time
+                  value={entry.occurredAt}
+                  year="numeric"
+                  month="short"
+                  day="2-digit"
+                  hour="2-digit"
+                  minute="2-digit"
+                ></lightning-formatted-date-time>
+              </p>
+            </div>
+          </li>
+        </template>
+      </ul>
+      <template lwc:if={hasMore}>
+        <lightning-button
+          class="show-more"
+          variant="base"
+          label={labels.timelineShowMore}
+          onclick={handleShowMore}
+        ></lightning-button>
+      </template>
+    </div>
+  </lightning-card>
+</template>

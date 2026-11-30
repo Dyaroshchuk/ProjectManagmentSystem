@@ -986,4 +986,116 @@
         <shortDescription>DONE category</shortDescription>
         <value>Done</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Timeline card title</shortDescription>
+        <value>Activity</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Empty</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>No activity text</shortDescription>
+        <value>No activity yet.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Show_More</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Show older activity</shortDescription>
+        <value>Show more</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Refresh</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Refresh timeline</shortDescription>
+        <value>Refresh</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Someone</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unknown actor</shortDescription>
+        <value>Someone</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Timeline_Empty_Value</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Empty value</shortDescription>
+        <value>(empty)</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Created</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Created entry</shortDescription>
+        <value>created the item</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Updated</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Field change entry</shortDescription>
+        <value>changed {0}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Status_Changed</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status change entry</shortDescription>
+        <value>moved it from {0} to {1}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Moved</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Reorder entry</shortDescription>
+        <value>reordered it in its column</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Assigned</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Assignment entry</shortDescription>
+        <value>assigned it to {0}</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Unassigned</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unassignment entry</shortDescription>
+        <value>unassigned it</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Archived</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archive entry</shortDescription>
+        <value>archived it</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Activity_Restored</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Restore entry</shortDescription>
+        <value>restored it</value>
+    </labels>
 </CustomLabels>
