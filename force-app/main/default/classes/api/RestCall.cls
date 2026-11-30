@@ -23,7 +23,7 @@ public with sharing class RestCall {
    */
   public RestCall(String method, RestRequest request) {
     this.method = method;
-    List<String> segments = splitPath(request.requestURI);
+    List<String> segments = RestRoute.segmentsOf(request.requestURI);
     this.path = (!segments.isEmpty() && segments[0] == PmimpRestRouter.VERSION)
       ? sublist(segments, 1)
       : null;
@@ -100,37 +100,45 @@ public with sharing class RestCall {
   }
 
   /**
+   * @description A query parameter that must be a record ID.
+   * @param name parameter name
+   * @return the ID, or null when absent
+   */
+  public Id queryId(String name) {
+    String value = queryParam(name);
+    if (value == null) {
+      return null;
+    }
+    if (!(value instanceof Id)) {
+      throw invalidParameter(name);
+    }
+    return Id.valueOf(value);
+  }
+
+  /**
+   * @description The JSON body as a map (a JSON object), e.g. to see which properties a
+   * PATCH sends.
+   * @return properties by name
+   */
+  public Map<String, Object> bodyMap() {
+    return RestJson.toMap(body);
+  }
+
+  /**
+   * @description The JSON body as a map, or an empty map when there is no body.
+   * @return properties by name
+   */
+  public Map<String, Object> bodyMapOrEmpty() {
+    return String.isBlank(body) ? new Map<String, Object>() : bodyMap();
+  }
+
+  /**
    * @description The JSON body as a DTO. Unknown properties are ignored.
    * @param type DTO type, e.g. MoveRequest.class
    * @return the DTO
    */
   public Object bodyAs(System.Type type) {
-    if (String.isBlank(body)) {
-      throw new ValidationException(System.Label.PMIMP_Error_Api_Body_Required);
-    }
-    try {
-      return JSON.deserialize(body, type);
-    } catch (JSONException e) {
-      throw new ValidationException(System.Label.PMIMP_Error_Api_Invalid_Json);
-    }
-  }
-
-  /**
-   * @description Splits a path into URL-decoded segments; the query string is dropped.
-   * @param value path such as /v1/work-items/PRJ-1
-   * @return segments without empty ones
-   */
-  public static List<String> splitPath(String value) {
-    List<String> segments = new List<String>();
-    if (value == null) {
-      return segments;
-    }
-    for (String part : value.substringBefore('?').split('/')) {
-      if (String.isNotBlank(part)) {
-        segments.add(EncodingUtil.urlDecode(part, 'UTF-8'));
-      }
-    }
-    return segments;
+    return RestJson.toDto(body, type);
   }
 
   private static List<String> sublist(List<String> values, Integer start) {

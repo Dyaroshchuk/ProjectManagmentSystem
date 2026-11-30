@@ -2,6 +2,9 @@
  * @description An active workspace member (assignee pickers, GET /v1/workspaces/{id}/members).
  */
 public with sharing class MemberDto {
+  /** @description Membership record (for PATCH/DELETE /v1/workspaces/{id}/members/{memberId}). */
+  @AuraEnabled
+  public Id memberId;
   /** @description User. */
   @AuraEnabled
   public Id userId;
@@ -19,6 +22,7 @@ public with sharing class MemberDto {
    */
   public static MemberDto fromRecord(Workspace_Member__c member) {
     MemberDto dto = new MemberDto();
+    dto.memberId = member.Id;
     dto.userId = member.User__c;
     dto.name = member.User__r?.Name;
     dto.role = member.Role__c;

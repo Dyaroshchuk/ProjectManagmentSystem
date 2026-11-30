@@ -18,7 +18,7 @@ public with sharing class RestRoute {
    */
   public RestRoute(String method, String template, String action) {
     this.method = method.toUpperCase();
-    this.segments = RestCall.splitPath(template);
+    this.segments = segmentsOf(template);
     this.action = action;
   }
 
@@ -41,5 +41,23 @@ public with sharing class RestRoute {
       }
     }
     return params;
+  }
+
+  /**
+   * @description Splits a path into URL-decoded segments; the query string is dropped.
+   * @param value path such as /v1/work-items/PRJ-1
+   * @return segments without empty ones
+   */
+  public static List<String> segmentsOf(String value) {
+    List<String> segments = new List<String>();
+    if (value == null) {
+      return segments;
+    }
+    for (String part : value.substringBefore('?').split('/')) {
+      if (String.isNotBlank(part)) {
+        segments.add(EncodingUtil.urlDecode(part, 'UTF-8'));
+      }
+    }
+    return segments;
   }
 }

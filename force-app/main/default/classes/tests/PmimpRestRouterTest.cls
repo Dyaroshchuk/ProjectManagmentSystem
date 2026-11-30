@@ -292,6 +292,6 @@ private class PmimpRestRouterTest {
       'a malformed ID is like a hidden record'
     );
     Assert.areEqual(ErrorCodes.NOT_FOUND, json(notAnId).get('code'));
-    Assert.isTrue(RestCall.splitPath(null).isEmpty(), 'no path, no segments');
+    Assert.isTrue(RestRoute.segmentsOf(null).isEmpty(), 'no path, no segments');
   }
 }

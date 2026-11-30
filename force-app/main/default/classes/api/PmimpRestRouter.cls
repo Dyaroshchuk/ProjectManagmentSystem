@@ -15,9 +15,14 @@ global with sharing class PmimpRestRouter {
     '^[A-Za-z0-9_-]{1,64}$'
   );
 
-  // Resource handlers; 5.2 registers the workspace, project, workflow and work item ones.
+  // Resource handlers, tried in this order.
   @TestVisible
-  private static List<PmimpRestHandler> handlers = new List<PmimpRestHandler>();
+  private static List<PmimpRestHandler> handlers = new List<PmimpRestHandler>{
+    new WorkspaceRestHandler(),
+    new ProjectRestHandler(),
+    new WorkflowRestHandler(),
+    new WorkItemRestHandler()
+  };
 
   /** @description GET. */
   @HttpGet

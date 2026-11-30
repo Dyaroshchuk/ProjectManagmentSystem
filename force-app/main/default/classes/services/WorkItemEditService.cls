@@ -153,6 +153,24 @@ public with sharing class WorkItemEditService {
   }
 
   /**
+   * @description Restores an archived item; the trigger restores the subtasks archived with
+   * it and refuses a subtask whose parent is still archived (PARENT_ARCHIVED).
+   * @param input id and confirmParentReopen (reopening a DONE parent)
+   * @return the restored item
+   * @throws NotFoundException if the caller can't see the item
+   * @throws ForbiddenException for Viewers
+   */
+  public WorkItemDto restore(ItemInput input) {
+    Work_Item__c item = requireItem(input?.id);
+    requireEditor(item.Workspace__c);
+    save(
+      new Work_Item__c(Id = item.Id, Is_Archived__c = false),
+      input.confirmParentReopen == true
+    );
+    return reload(item.Id);
+  }
+
+  /**
    * @description Who may be assigned items of a project: its workspace's active members.
    * @param projectId project
    * @return members by name

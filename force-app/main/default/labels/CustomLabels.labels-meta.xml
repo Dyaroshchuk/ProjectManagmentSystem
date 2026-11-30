@@ -1139,4 +1139,22 @@
         <shortDescription>Invalid query parameter</shortDescription>
         <value>Invalid value for parameter {0}.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Api_Ambiguous_Key</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Ambiguous work item key</shortDescription>
+        <value
+    >Several work items you can see have the key {0}. Use the item ID instead.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workspace_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workspace not found</shortDescription>
+        <value
+    >The workspace doesn't exist or you don't have access to it.</value>
+    </labels>
 </CustomLabels>
