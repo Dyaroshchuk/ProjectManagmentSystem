@@ -11,7 +11,12 @@
         >{countText}</span
       >
     </header>
-    <div class="items">
+    <div
+      class={itemsClass}
+      ondragover={handleDragOver}
+      ondragleave={handleDragLeave}
+      ondrop={handleDrop}
+    >
       <template lwc:if={isEmpty}>
         <p
           class="empty slds-text-body_small slds-text-color_weak slds-p-around_x-small"
@@ -20,7 +25,11 @@
         </p>
       </template>
       <template for:each={column.items} for:item="item">
-        <c-pmimp-card key={item.id} item={item}></c-pmimp-card>
+        <c-pmimp-card
+          key={item.id}
+          item={item}
+          read-only={readOnly}
+        ></c-pmimp-card>
       </template>
       <template lwc:if={column.hasMore}>
         <lightning-button

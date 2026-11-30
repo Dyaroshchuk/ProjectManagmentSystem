@@ -1,5 +1,10 @@
 <template>
-  <article class="card slds-box slds-box_x-small slds-theme_default">
+  <article
+    class={cardClass}
+    draggable={draggable}
+    ondragstart={handleDragStart}
+    ondragend={handleDragEnd}
+  >
     <header
       class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center"
     >

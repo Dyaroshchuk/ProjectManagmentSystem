@@ -2,6 +2,8 @@ import { createElement } from "lwc";
 import PmimpBoard from "c/pmimpBoard";
 import getBoard from "@salesforce/apex/BoardController.getBoard";
 import loadMore from "@salesforce/apex/BoardController.loadMore";
+import moveItem from "@salesforce/apex/WorkItemController.moveItem";
+import LightningConfirm from "lightning/confirm";
 
 jest.mock(
   "@salesforce/apex/BoardController.getBoard",
@@ -9,6 +11,12 @@ jest.mock(
     const { createApexTestWireAdapter } = require("@salesforce/sfdx-lwc-jest");
     return { default: createApexTestWireAdapter(jest.fn()) };
   },
+  { virtual: true }
+);
+
+jest.mock(
+  "@salesforce/apex/WorkItemController.moveItem",
+  () => ({ default: jest.fn() }),
   { virtual: true }
 );
 
@@ -34,7 +42,12 @@ const BOARD = {
       hasMore: true,
       nextCursor: "c1",
       items: [
-        { id: "i1", key: "WEB-1", title: "One" },
+        {
+          id: "i1",
+          key: "WEB-1",
+          title: "One",
+          lastModifiedAt: "2026-11-30T10:00:00.000Z"
+        },
         { id: "i2", key: "WEB-2", title: "Two" }
       ]
     },
@@ -181,5 +194,159 @@ describe("c-pmimp-board", () => {
     expect(toast).toHaveBeenCalledTimes(1);
     expect(toast.mock.calls[0][0].detail.message).toBe("Bad cursor");
     expect(toast.mock.calls[0][0].detail.variant).toBe("error");
+  });
+
+  // ---- drag and drop (task 3.4) ----------------------------------------------------
+
+  async function renderBoard() {
+    const element = render();
+    getBoard.emit(BOARD);
+    await flush();
+    return element;
+  }
+
+  function columnsOf(element) {
+    return [...element.shadowRoot.querySelectorAll("c-pmimp-board-column")].map(
+      (column) => column.column
+    );
+  }
+
+  async function drop(element, itemId, statusKey, index) {
+    const target = [
+      ...element.shadowRoot.querySelectorAll("c-pmimp-board-column")
+    ].find((column) => column.column.statusKey === statusKey);
+    target.dispatchEvent(
+      new CustomEvent("cardmove", { detail: { itemId, statusKey, index } })
+    );
+    await flush();
+  }
+
+  function apexError(code, message) {
+    return { body: { message: JSON.stringify({ code, message }) } };
+  }
+
+  it("moves a dropped card and keeps the server's version", async () => {
+    moveItem.mockResolvedValue({
+      id: "i1",
+      key: "WEB-1",
+      title: "One",
+      statusKey: "DONE",
+      position: 1
+    });
+    const element = await renderBoard();
+    await drop(element, "i1", "DONE", 0);
+
+    expect(moveItem).toHaveBeenCalledWith({
+      request: {
+        itemId: "i1",
+        statusKey: "DONE",
+        afterItemId: null,
+        beforeItemId: null,
+        lastModifiedAt: "2026-11-30T10:00:00.000Z",
+        confirmParentReopen: false
+      }
+    });
+    const [todo, done] = columnsOf(element);
+    expect(todo.items.map((item) => item.id)).toEqual(["i2"]);
+    expect(done.items).toEqual([
+      expect.objectContaining({ id: "i1", position: 1 })
+    ]);
+    expect(done.totalCount).toBe(1);
+  });
+
+  it("puts the card back and says why when the move fails", async () => {
+    moveItem.mockRejectedValue(
+      apexError("INVALID_TRANSITION", "The workflow does not allow it.")
+    );
+    const element = await renderBoard();
+    const toast = jest.fn();
+    element.addEventListener(TOAST_EVENT, toast);
+    await drop(element, "i1", "DONE", 0);
+
+    const [todo, done] = columnsOf(element);
+    expect(todo.items.map((item) => item.id)).toEqual(["i1", "i2"]);
+    expect(done.items).toEqual([]);
+    expect(toast.mock.calls[0][0].detail).toEqual(
+      expect.objectContaining({
+        title: "c.PMIMP_Board_Move_Failed",
+        message: "The workflow does not allow it.",
+        variant: "error"
+      })
+    );
+    expect(loadMore).not.toHaveBeenCalled();
+  });
+
+  it("reloads both columns after a conflict", async () => {
+    moveItem.mockRejectedValue(apexError("CONFLICT", "Reload the column."));
+    loadMore.mockImplementation(({ request }) =>
+      Promise.resolve({
+        items: [{ id: `fresh-${request.statusKey}` }],
+        hasMore: false,
+        nextCursor: null
+      })
+    );
+    const element = await renderBoard();
+    await drop(element, "i1", "DONE", 0);
+
+    const reloaded = loadMore.mock.calls.map((call) => call[0].request);
+    expect(reloaded).toEqual([
+      expect.objectContaining({
+        statusKey: "TODO",
+        cursor: null,
+        pageSize: 50
+      }),
+      expect.objectContaining({ statusKey: "DONE", cursor: null, pageSize: 50 })
+    ]);
+    const [todo, done] = columnsOf(element);
+    expect(todo.items.map((item) => item.id)).toEqual(["fresh-TODO"]);
+    expect(done.items.map((item) => item.id)).toEqual(["fresh-DONE"]);
+  });
+
+  it("asks before reopening a parent and retries with the confirmation", async () => {
+    moveItem
+      .mockRejectedValueOnce(
+        apexError("CONFIRMATION_REQUIRED", "This reopens WEB-9.")
+      )
+      .mockResolvedValueOnce({ id: "i1", statusKey: "DONE", position: 1 });
+    const confirm = jest
+      .spyOn(LightningConfirm, "open")
+      .mockResolvedValue(true);
+    const element = await renderBoard();
+    await drop(element, "i1", "DONE", 0);
+
+    expect(confirm).toHaveBeenCalledWith(
+      expect.objectContaining({
+        label: "c.PMIMP_Board_Reopen_Title",
+        message: "This reopens WEB-9."
+      })
+    );
+    expect(moveItem).toHaveBeenCalledTimes(2);
+    expect(moveItem.mock.calls[1][0].request.confirmParentReopen).toBe(true);
+    expect(columnsOf(element)[1].items.map((item) => item.id)).toEqual(["i1"]);
+    confirm.mockRestore();
+  });
+
+  it("puts the card back when reopening is declined", async () => {
+    moveItem.mockRejectedValue(
+      apexError("CONFIRMATION_REQUIRED", "This reopens WEB-9.")
+    );
+    const confirm = jest
+      .spyOn(LightningConfirm, "open")
+      .mockResolvedValue(false);
+    const element = await renderBoard();
+    await drop(element, "i1", "DONE", 0);
+
+    expect(moveItem).toHaveBeenCalledTimes(1);
+    expect(columnsOf(element)[0].items.map((item) => item.id)).toEqual([
+      "i1",
+      "i2"
+    ]);
+    confirm.mockRestore();
+  });
+
+  it("does nothing when a card is dropped where it was", async () => {
+    const element = await renderBoard();
+    await drop(element, "i1", "TODO", 0);
+    expect(moveItem).not.toHaveBeenCalled();
   });
 });

@@ -2,6 +2,7 @@
   --pmimp-column-width: 18rem;
   --pmimp-column-accent-width: 4px;
   --pmimp-column-accent-color: #c9c9c9;
+  --pmimp-drop-outline-width: 2px;
 }
 
 .column {
@@ -28,4 +29,10 @@
 .items {
   overflow-y: auto;
   padding: 0 var(--slds-g-spacing-2, 0.5rem) var(--slds-g-spacing-2, 0.5rem);
+}
+
+.drag-over {
+  outline: var(--pmimp-drop-outline-width) dashed
+    var(--pmimp-column-accent-color);
+  outline-offset: calc(-1 * var(--pmimp-drop-outline-width));
 }

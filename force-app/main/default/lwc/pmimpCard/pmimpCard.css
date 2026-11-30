@@ -15,3 +15,11 @@
 .priority_low {
   --slds-c-badge-color-background: #eef4ff;
 }
+
+.card[draggable="true"] {
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.5;
+}

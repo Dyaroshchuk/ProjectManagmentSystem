@@ -81,4 +81,67 @@ describe("c-pmimp-board-column", () => {
       root.querySelector(".column-header").getAttribute("style")
     ).toBeFalsy();
   });
+
+  // A drag event with the given card ID and pointer position.
+  function dragEvent(type, itemId, clientY) {
+    const event = new CustomEvent(type, { cancelable: true });
+    event.dataTransfer = { getData: () => itemId };
+    event.clientY = clientY;
+    return event;
+  }
+
+  // Cards 40px high, stacked from y = 0.
+  function layOutCards(root) {
+    root.querySelectorAll("c-pmimp-card").forEach((card, i) => {
+      card.getBoundingClientRect = () => ({ top: i * 40, height: 40 });
+    });
+  }
+
+  it("reports where a card was dropped", () => {
+    const element = render(COLUMN);
+    const root = element.shadowRoot;
+    layOutCards(root);
+    const handler = jest.fn();
+    element.addEventListener("cardmove", handler);
+    const zone = root.querySelector(".items");
+
+    const over = dragEvent("dragover", "x", 0);
+    zone.dispatchEvent(over);
+    expect(over.defaultPrevented).toBe(true);
+
+    zone.dispatchEvent(dragEvent("drop", "x", 50)); // below the middle of card 0
+    zone.dispatchEvent(dragEvent("drop", "x", 500)); // past the last card
+    expect(handler.mock.calls.map((call) => call[0].detail)).toEqual([
+      { itemId: "x", statusKey: "IN_PROGRESS", index: 1 },
+      { itemId: "x", statusKey: "IN_PROGRESS", index: 2 }
+    ]);
+  });
+
+  it("highlights while a card is over it", async () => {
+    const element = render(COLUMN);
+    const zone = element.shadowRoot.querySelector(".items");
+    zone.dispatchEvent(dragEvent("dragover", "x", 0));
+    await Promise.resolve();
+    expect(zone.classList).toContain("drag-over");
+    zone.dispatchEvent(new CustomEvent("dragleave"));
+    await Promise.resolve();
+    expect(zone.classList).not.toContain("drag-over");
+  });
+
+  it("ignores drops on a read-only board", () => {
+    const element = createElement("c-pmimp-board-column", {
+      is: PmimpBoardColumn
+    });
+    element.column = COLUMN;
+    element.readOnly = true;
+    document.body.appendChild(element);
+    const handler = jest.fn();
+    element.addEventListener("cardmove", handler);
+    const zone = element.shadowRoot.querySelector(".items");
+    const over = dragEvent("dragover", "x", 0);
+    zone.dispatchEvent(over);
+    zone.dispatchEvent(dragEvent("drop", "x", 0));
+    expect(over.defaultPrevented).toBe(false);
+    expect(handler).not.toHaveBeenCalled();
+  });
 });

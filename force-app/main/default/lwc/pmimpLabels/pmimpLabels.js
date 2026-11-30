@@ -14,6 +14,8 @@ import unassigned from "@salesforce/label/c.PMIMP_Card_Unassigned";
 import due from "@salesforce/label/c.PMIMP_Card_Due";
 import parent from "@salesforce/label/c.PMIMP_Card_Parent";
 import unexpectedError from "@salesforce/label/c.PMIMP_Error_Unexpected";
+import moveFailed from "@salesforce/label/c.PMIMP_Board_Move_Failed";
+import reopenTitle from "@salesforce/label/c.PMIMP_Board_Reopen_Title";
 
 export const labels = {
   boardTitle,
@@ -28,7 +30,9 @@ export const labels = {
   unassigned,
   due,
   parent,
-  unexpectedError
+  unexpectedError,
+  moveFailed,
+  reopenTitle
 };
 
 /**

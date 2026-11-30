@@ -83,4 +83,30 @@ describe("c-pmimp-card", () => {
     expect(pageReference.attributes.recordId).toBe(ITEM.id);
     expect(pageReference.attributes.actionName).toBe("view");
   });
+
+  it("is draggable and hands over its ID", () => {
+    const element = render(ITEM);
+    const card = element.shadowRoot.querySelector("article");
+    expect(card.getAttribute("draggable")).toBe("true");
+    const data = {};
+    const event = new CustomEvent("dragstart");
+    event.dataTransfer = {
+      setData: (type, value) => {
+        data[type] = value;
+      }
+    };
+    card.dispatchEvent(event);
+    expect(data["text/plain"]).toBe(ITEM.id);
+    expect(event.dataTransfer.effectAllowed).toBe("move");
+  });
+
+  it("is not draggable on a read-only board", () => {
+    const element = createElement("c-pmimp-card", { is: PmimpCard });
+    element.item = ITEM;
+    element.readOnly = true;
+    document.body.appendChild(element);
+    expect(
+      element.shadowRoot.querySelector("article").getAttribute("draggable")
+    ).toBe("false");
+  });
 });

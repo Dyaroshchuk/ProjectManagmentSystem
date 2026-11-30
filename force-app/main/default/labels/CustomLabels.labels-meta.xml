@@ -568,4 +568,20 @@
         <shortDescription>Parent item prefix</shortDescription>
         <value>Parent</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Board_Move_Failed</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Move failed toast title</shortDescription>
+        <value>The card could not be moved.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Board_Reopen_Title</fullName>
+        <categories>PMIMP,UI</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent reopen dialog title</shortDescription>
+        <value>Reopen the parent item?</value>
+    </labels>
 </CustomLabels>

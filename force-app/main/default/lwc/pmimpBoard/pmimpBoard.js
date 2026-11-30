@@ -3,15 +3,20 @@ import { refreshApex } from "@salesforce/apex";
 import { ShowToastEvent } from "lightning/platformShowToastEvent";
 import getBoard from "@salesforce/apex/BoardController.getBoard";
 import loadMore from "@salesforce/apex/BoardController.loadMore";
+import moveItem from "@salesforce/apex/WorkItemController.moveItem";
+import LightningConfirm from "lightning/confirm";
 import { labels } from "c/pmimpLabels";
 import { reduceError } from "c/pmimpErrors";
+import { planMove, replaceItem, replaceColumnItems } from "c/pmimpBoardMoves";
 
 const PAGE_SIZE = 50;
 
 /**
  * The Kanban board on the Project record page. Owns the board state: the wired board is
- * copied into `columns` (wired data is frozen), "load more" pages are appended to it, and
- * drag and drop (task 3.4) will update it optimistically.
+ * copied into `columns` (wired data is frozen), "load more" pages are appended to it, and a
+ * dropped card moves at once (optimistic) while the server saves it: on failure the board
+ * rolls back and says why; on CONFLICT the affected columns reload; on
+ * CONFIRMATION_REQUIRED (a DONE parent would reopen) the user is asked first.
  */
 export default class PmimpBoard extends LightningElement {
   /** Project__c record ID (from the record page) */
@@ -67,6 +72,91 @@ export default class PmimpBoard extends LightningElement {
     this.refresh();
   }
 
+  async handleCardMove(event) {
+    const { itemId, statusKey, index } = event.detail;
+    const plan = planMove(this.columns, itemId, statusKey, index);
+    if (!plan) {
+      return;
+    }
+    const before = this.columns;
+    this.columns = plan.columns;
+    await this.saveMove(plan, before, false);
+  }
+
+  async saveMove(plan, before, confirmParentReopen) {
+    try {
+      const saved = await moveItem({
+        request: {
+          itemId: plan.item.id,
+          statusKey: plan.statusKey,
+          afterItemId: plan.afterId,
+          beforeItemId: plan.beforeId,
+          lastModifiedAt: plan.item.lastModifiedAt,
+          confirmParentReopen
+        }
+      });
+      this.columns = replaceItem(this.columns, saved);
+    } catch (error) {
+      const reason = reduceError(error);
+      if (reason.code === "CONFIRMATION_REQUIRED" && !confirmParentReopen) {
+        const confirmed = await LightningConfirm.open({
+          label: labels.reopenTitle,
+          message: reason.message,
+          theme: "warning"
+        });
+        if (confirmed) {
+          await this.saveMove(plan, before, true);
+          return;
+        }
+        this.columns = before;
+        return;
+      }
+      this.columns = before;
+      this.showError(labels.moveFailed, reason.message);
+      if (reason.code === "CONFLICT") {
+        await this.reloadColumns([plan.fromStatusKey, plan.statusKey]);
+      }
+    }
+  }
+
+  // Replaces the shown items of these columns with a fresh first page (in parallel).
+  async reloadColumns(statusKeys) {
+    const pages = await Promise.all(
+      [...new Set(statusKeys)].map((statusKey) => this.loadFirstPage(statusKey))
+    );
+    pages
+      .filter((page) => page)
+      .forEach(({ statusKey, page }) => {
+        this.columns = replaceColumnItems(this.columns, statusKey, page);
+      });
+  }
+
+  async loadFirstPage(statusKey) {
+    const shown =
+      this.columns.find((column) => column.statusKey === statusKey)?.items
+        .length ?? 0;
+    try {
+      const page = await loadMore({
+        request: {
+          projectId: this.recordId,
+          statusKey,
+          cursor: null,
+          pageSize: Math.max(shown, PAGE_SIZE)
+        }
+      });
+      return { statusKey, page };
+    } catch (error) {
+      this.showError(labels.errorTitle, reduceError(error).message);
+      return null;
+    }
+  }
+
+  showError(title, message) {
+    this.dispatchEvent(
+      new ShowToastEvent({ title, message, variant: "error" })
+    );
+  }
+
   async handleLoadMore(event) {
     const { statusKey, cursor } = event.detail;
     try {
@@ -90,13 +180,7 @@ export default class PmimpBoard extends LightningElement {
         };
       });
     } catch (error) {
-      this.dispatchEvent(
-        new ShowToastEvent({
-          title: labels.errorTitle,
-          message: reduceError(error).message,
-          variant: "error"
-        })
-      );
+      this.showError(labels.errorTitle, reduceError(error).message);
     }
   }
 }
