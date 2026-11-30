@@ -49,11 +49,7 @@ public with sharing class StatusRemapBatch implements Database.Batchable<SObject
     Database.BatchableContext context,
     List<Work_Item__c> scope
   ) {
-    List<Database.SaveResult> results = Database.update(
-      remap(scope),
-      false,
-      System.AccessLevel.USER_MODE
-    );
+    List<Database.SaveResult> results = saveWhatYouCan(scope);
     for (Integer i = 0; i < results.size(); i++) {
       if (!results[i].isSuccess()) {
         Logger.error(
@@ -72,6 +68,36 @@ public with sharing class StatusRemapBatch implements Database.Batchable<SObject
    */
   @SuppressWarnings('PMD.EmptyStatementBlock')
   public void finish(Database.BatchableContext context) {
+  }
+
+  /**
+   * @description Saves the remapped items as one unit (in the request); any failure
+   * throws and nothing is saved. A system move ({@link WorkItemValidator#systemMove}):
+   * the workflow change decided the new status, so the transition check and the archived
+   * read-only rule don't apply.
+   * @param items items with Id and Status_Key__c
+   */
+  public void saveAll(List<Work_Item__c> items) {
+    WorkItemValidator.systemMove = true;
+    try {
+      Database.update(remap(items), System.AccessLevel.USER_MODE);
+    } finally {
+      WorkItemValidator.systemMove = false;
+    }
+  }
+
+  /**
+   * @description Saves the remapped items row by row (in the batch), as a system move.
+   * @param items items with Id and Status_Key__c
+   * @return save results, in item order
+   */
+  public List<Database.SaveResult> saveWhatYouCan(List<Work_Item__c> items) {
+    WorkItemValidator.systemMove = true;
+    try {
+      return Database.update(remap(items), false, System.AccessLevel.USER_MODE);
+    } finally {
+      WorkItemValidator.systemMove = false;
+    }
   }
 
   /**

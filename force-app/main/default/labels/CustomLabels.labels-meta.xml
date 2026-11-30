@@ -293,4 +293,114 @@
         <value
     >Someone else is adding items to this project right now. Try again in a moment.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Project_Required</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Work item needs a project</shortDescription>
+        <value>Choose a project for the item.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Status_Unknown</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status not in workflow</shortDescription>
+        <value
+    >Status &quot;{0}&quot; is not in the workflow of this project.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Invalid_Transition</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Transition not allowed</shortDescription>
+        <value>The workflow does not allow moving from {0} to {1}.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Immutable</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Work item field is fixed</shortDescription>
+        <value>{0} cannot be changed after the item is created.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Parent_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent not found</shortDescription>
+        <value
+    >The parent item does not exist or you do not have access to it.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Parent_Other_Project</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent in another project</shortDescription>
+        <value>A subtask must be in the same project as its parent.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Parent_Is_Subtask</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent is a subtask</shortDescription>
+        <value
+    >Subtasks can only be one level deep: {0} is already a subtask.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Has_Subtasks</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription
+    >Item with subtasks can&apos;t be a subtask</shortDescription>
+        <value>This item has subtasks, so it cannot become a subtask.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Parent_Archived</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Parent is archived</shortDescription>
+        <value>The parent item is archived. Restore it first.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Assignee_Not_Member</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Assignee not an active member</shortDescription>
+        <value>The assignee must be an active member of the workspace.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Open_Subtasks</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Subtasks still open</shortDescription>
+        <value>Close the open subtasks before moving this item to {0}.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Archived_Read_Only</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Archived item is read-only</shortDescription>
+        <value
+    >This item is archived and read-only. Restore it to make changes.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_WorkItem_Container_Read_Only</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Project or workspace archived</shortDescription>
+        <value
+    >This project or workspace is archived, so its items are read-only.</value>
+    </labels>
 </CustomLabels>

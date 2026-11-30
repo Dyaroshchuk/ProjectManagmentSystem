@@ -29,6 +29,10 @@ public with sharing class ErrorCodes {
   public static final String LAST_OWNER = 'LAST_OWNER';
   /** @description A workflow status that items still use can't be removed without a mapping. */
   public static final String STATUS_IN_USE = 'STATUS_IN_USE';
+  /** @description The workflow doesn't allow this status change. */
+  public static final String INVALID_TRANSITION = 'INVALID_TRANSITION';
+  /** @description The parent can't hold this subtask (missing, other project, a subtask itself). */
+  public static final String INVALID_PARENT = 'INVALID_PARENT';
 
   private static final Pattern CODE_FORMAT = Pattern.compile(
     '^[A-Z][A-Z0-9_]{1,63}$'

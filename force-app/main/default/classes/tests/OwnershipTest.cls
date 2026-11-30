@@ -17,6 +17,8 @@ private class OwnershipTest {
         }
       );
     }
+    PmimpTestData.createProject(owner, workspaces[0].Id, 'TEAM');
+    PmimpTestData.createProject(owner, workspaces[1].Id, 'OTHR');
   }
 
   private static User user(String lastName) {
@@ -53,19 +55,26 @@ private class OwnershipTest {
     ];
   }
 
-  // Work Items owned by a user, inserted in system mode (no Work Item trigger yet).
+  // Work Items owned by a user, in the workspace's project, inserted in system mode.
   private static List<Work_Item__c> itemsOwnedBy(
     Id ownerId,
     Id workspaceId,
     Integer count
   ) {
+    Id projectId = [
+      SELECT Id
+      FROM Project__c
+      WHERE Workspace__c = :workspaceId
+      WITH SYSTEM_MODE
+      LIMIT 1
+    ]
+    .Id;
     List<Work_Item__c> items = new List<Work_Item__c>();
     for (Integer i = 0; i < count; i++) {
       items.add(
         new Work_Item__c(
-          Name = 'ITEM-' + i,
           Title__c = 'Item ' + i,
-          Workspace__c = workspaceId,
+          Project__c = projectId,
           OwnerId = ownerId
         )
       );

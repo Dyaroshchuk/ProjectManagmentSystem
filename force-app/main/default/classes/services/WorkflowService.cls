@@ -257,7 +257,7 @@ public with sharing class WorkflowService {
       WHERE Project__c = :projectId AND Status_Key__c IN :keys
       WITH USER_MODE
     ];
-    Database.update(job.remap(items), System.AccessLevel.USER_MODE);
+    job.saveAll(items);
     return false;
   }
 

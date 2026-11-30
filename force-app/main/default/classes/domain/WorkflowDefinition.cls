@@ -97,7 +97,7 @@ public with sharing class WorkflowDefinition {
     if (getStatus(fromKey) == null || getStatus(toKey) == null) {
       return false;
     }
-    if (fromKey == toKey || transitions == null) {
+    if (fromKey.equals(toKey) || transitions == null) {
       return true;
     }
     List<String> targets = transitions.get(fromKey);
@@ -143,7 +143,7 @@ public with sharing class WorkflowDefinition {
    */
   public Status getStatus(String key) {
     for (Status status : statusList()) {
-      if (status?.key == key && key != null) {
+      if (key != null && key.equals(status?.key)) {
         return status;
       }
     }

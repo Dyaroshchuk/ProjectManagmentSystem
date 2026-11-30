@@ -181,7 +181,7 @@ private class WorkflowTriggerTest {
     List<Work_Item__c> items = PmimpTestData.createItems(
       owner(),
       project(),
-      new List<String>{ 'TODO', 'DOING', 'DONE', 'UNKNOWN' }
+      new List<String>{ 'TODO', 'DOING', 'DONE' }
     );
     Map<Id, Work_Item__c> saved = new Map<Id, Work_Item__c>(
       [
@@ -194,7 +194,6 @@ private class WorkflowTriggerTest {
     Assert.areEqual('NOT_STARTED', saved.get(items[0].Id).Status_Category__c);
     Assert.areEqual('IN_PROGRESS', saved.get(items[1].Id).Status_Category__c);
     Assert.areEqual('DONE', saved.get(items[2].Id).Status_Category__c);
-    Assert.isNull(saved.get(items[3].Id).Status_Category__c, 'unknown key');
   }
 
   @IsTest

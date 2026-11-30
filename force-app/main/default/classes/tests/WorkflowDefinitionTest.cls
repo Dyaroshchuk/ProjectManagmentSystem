@@ -137,6 +137,16 @@ private class WorkflowDefinitionTest {
   }
 
   @IsTest
+  static void statusKeysAreCaseSensitive() {
+    WorkflowDefinition definition = simple();
+    Assert.isNull(definition.getStatus('done'));
+    Assert.isNull(definition.getCategory('Done'));
+    Assert.isFalse(definition.isTransitionAllowed('todo', 'IN_PROGRESS'));
+    Assert.isFalse(definition.isTransitionAllowed('TODO', 'in_progress'));
+    Assert.isFalse(definition.isTransitionAllowed('DONE', 'done'));
+  }
+
+  @IsTest
   static void categoryOfAStatus() {
     WorkflowDefinition definition = simple();
     Assert.areEqual(
