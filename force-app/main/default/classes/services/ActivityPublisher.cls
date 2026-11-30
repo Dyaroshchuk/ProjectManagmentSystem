@@ -2,13 +2,18 @@
  * @description Publishes the activity-log changes of a save as Activity_Event__e (Publish
  * After Commit, so a rolled-back save logs nothing). Called by the triggers of the tracked
  * objects after insert and update; one event per trigger run, split into chunks so a
- * payload stays under the 131,072-character field. Logging never blocks the save: a publish
- * failure is logged as Warn (task 4.3 adds the fallback that writes the rows directly).
+ * payload stays under the 131,072-character field. Logging never blocks the save: when
+ * publishing fails it logs a Warn and {@link ActivityLogFallbackQueueable} writes the rows
+ * directly.
  */
 public with sharing class ActivityPublisher {
   /** @description Largest payload per event (the field holds 131,072 characters). */
   @TestVisible
   private static Integer maxPayloadLength = 100000;
+
+  /** @description Makes publishing fail; tests only (a real failure can't be forced). */
+  @TestVisible
+  private static Boolean simulatePublishFailure = false;
 
   /** @description Service instance; tests may replace it with a stub. */
   @TestVisible
@@ -38,7 +43,7 @@ public with sharing class ActivityPublisher {
   /**
    * @description Publishes an envelope as one or more events.
    * @param envelope changes with who and when
-   * @return false when publishing failed (logged)
+   * @return false when publishing failed (logged; the fallback writes the rows)
    */
   public Boolean publish(ActivityEnvelope envelope) {
     if (envelope.changes.isEmpty()) {
@@ -55,19 +60,28 @@ public with sharing class ActivityPublisher {
         )
       );
     }
-    for (Database.SaveResult result : EventBus.publish(events)) {
-      if (!result.isSuccess()) {
-        Logger.warn(
-            'ActivityPublisher.publish',
-            'Activity event not published: ' +
-            result.getErrors()[0].getMessage()
-          )
-          .withContext(envelope.transactionId);
-        Logger.flush();
-        return false;
+    String failure = simulatePublishFailure
+      ? 'Simulated publish failure'
+      : null;
+    List<Database.SaveResult> results = simulatePublishFailure
+      ? new List<Database.SaveResult>()
+      : EventBus.publish(events);
+    for (Database.SaveResult result : results) {
+      if (failure == null && !result.isSuccess()) {
+        failure = result.getErrors()[0].getMessage();
       }
     }
-    return true;
+    if (failure == null) {
+      return true;
+    }
+    Logger.warn(
+        'ActivityPublisher.publish',
+        'Activity event not published; writing the log directly: ' + failure
+      )
+      .withContext(envelope.transactionId);
+    Logger.flush();
+    ActivityLogFallbackQueueable.start(envelope);
+    return false;
   }
 
   // Groups of changes whose JSON stays under maxPayloadLength.
