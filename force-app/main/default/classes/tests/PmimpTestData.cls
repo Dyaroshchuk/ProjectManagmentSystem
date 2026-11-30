@@ -168,4 +168,60 @@ public class PmimpTestData {
     }
     return result;
   }
+
+  /**
+   * @description Project in a workspace with the default workflow. Until the
+   * Project trigger creates the workflow (task 2.4), this calls WorkflowService itself.
+   * @param owner user who creates it (Owner or Admin of the workspace)
+   * @param workspaceId workspace
+   * @param prefix key prefix, also used in the name
+   * @return the project, with the default (Simple) workflow
+   */
+  public static Project__c createProject(
+    User owner,
+    Id workspaceId,
+    String prefix
+  ) {
+    Project__c project = new Project__c(
+      Name = 'Project ' + prefix,
+      Workspace__c = workspaceId,
+      Key_Prefix__c = prefix
+    );
+    System.runAs(owner) {
+      insert project;
+      WorkflowService.instance.createWorkflows(
+        new Map<Id, String>{ project.Id => null }
+      );
+    }
+    return project;
+  }
+
+  /**
+   * @description Items of a project, one per status key given, inserted as {@code user}.
+   * @param user creator (needs edit access to the project's items)
+   * @param project project
+   * @param statusKeys status of each item
+   * @return the items
+   */
+  public static List<Work_Item__c> createItems(
+    User user,
+    Project__c project,
+    List<String> statusKeys
+  ) {
+    List<Work_Item__c> items = new List<Work_Item__c>();
+    for (Integer i = 0; i < statusKeys.size(); i++) {
+      items.add(
+        new Work_Item__c(
+          Name = project.Key_Prefix__c + '-' + (i + 1),
+          Title__c = 'Item ' + (i + 1),
+          Project__c = project.Id,
+          Status_Key__c = statusKeys[i]
+        )
+      );
+    }
+    System.runAs(user) {
+      insert items;
+    }
+    return items;
+  }
 }

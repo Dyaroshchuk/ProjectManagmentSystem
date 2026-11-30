@@ -98,10 +98,10 @@
     <fieldPermissions><editable>true</editable><field
     >Workflow__c.Definition__c</field><readable
     >true</readable></fieldPermissions>
-    <fieldPermissions><editable>true</editable><field
+    <fieldPermissions><editable>false</editable><field
     >Workflow__c.Schema_Version__c</field><readable
     >true</readable></fieldPermissions>
-    <fieldPermissions><editable>true</editable><field
+    <fieldPermissions><editable>false</editable><field
     >Workflow__c.Version__c</field><readable>true</readable></fieldPermissions>
     <fieldPermissions><editable>true</editable><field
     >Workflow__c.Template_Key__c</field><readable

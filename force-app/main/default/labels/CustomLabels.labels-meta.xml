@@ -204,4 +204,57 @@
         <value
     >The transition from {0} to {1} uses a status that is not in the workflow.</value>
     </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Request_Invalid</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow save request incomplete</shortDescription>
+        <value
+    >Send the project, the workflow version you loaded, and either a definition or a template key.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Unknown_Template</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Unknown workflow template</shortDescription>
+        <value>Workflow template &quot;{0}&quot; does not exist.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Not_Found</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow not found</shortDescription>
+        <value
+    >The project does not exist or you do not have access to it.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Stale</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Workflow changed by someone else</shortDescription>
+        <value
+    >Someone else changed this workflow. Reload it and apply your changes again.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Status_In_Use</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Removed statuses still in use</shortDescription>
+        <value
+    >Items still use statuses that the new workflow removes: {0}. Choose a new status for each of them.</value>
+    </labels>
+    <labels>
+        <fullName>PMIMP_Error_Workflow_Mapping_Target</fullName>
+        <categories>PMIMP,Errors</categories>
+        <language>en_US</language>
+        <protected>false</protected>
+        <shortDescription>Status mapped to unknown status</shortDescription>
+        <value
+    >Status {0} is mapped to {1}, which is not in the new workflow.</value>
+    </labels>
 </CustomLabels>

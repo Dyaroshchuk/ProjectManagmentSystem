@@ -98,6 +98,8 @@ private class PermissionSetContractTest {
     for (
       String field : new List<String>{
         'Work_Item__c.Status_Category__c',
+        'Workflow__c.Version__c',
+        'Workflow__c.Schema_Version__c',
         'Work_Item__c.Unique_Key__c',
         'Work_Item__c.Workspace__c',
         'Work_Item__c.Reporter__c',
